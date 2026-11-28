@@ -47,31 +47,60 @@ VALUES
  'Coordinates: PTRS destination map, Ilhéu das Rolas (-0.00494, 6.52046): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-ilheu-rolas | Description: official tourism portal https://turismo.gov.st/en/pourquoi-sao-tome-et-principe/nature/island-paradise'),
 
 ('Roça Sundy','São Tomé and Príncipe','Heritage',0,NULL,NULL,NULL,
- 'A historic plantation on Príncipe associated with Arthur Eddington’s 1919 eclipse expedition, an important episode in the history of the experimental confirmation of Einstein’s theory of relativity.',
- NULL,NULL,NULL,0,
- 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+ 'A historic cocoa plantation where Arthur Eddington carried out the 1919 solar-eclipse observations associated with the experimental test of Einstein’s theory of relativity. Its historic main house and plantation buildings form part of Príncipe’s cultural heritage.',
+ NULL,1.669514,7.383142,1,
+ 'Coordinates: georeferenced Roça Sundy main-house point, Wikimedia Commons category record (1.669514, 7.383142): https://commons.wikimedia.org/wiki/Category:Ro%C3%A7a_Sundy; corroborating geosite study: https://link.springer.com/article/10.1007/s12371-023-00887-w. Map pin is a landmark point, not an estate boundary.'),
 
 ('Praia Banana','São Tomé and Príncipe','Beach',0,NULL,NULL,NULL,
- 'One of Príncipe’s best-known beaches, noted by the national tourism portal for its curved shoreline and clear water. Confirm local access and conditions before visiting.',
- NULL,NULL,NULL,0,
- 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island and https://turismo.gov.st/en/organiser-mon-sejour/que-faire-sao-tome-e-principe/water-and-marine-activities | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+ 'Príncipe’s well-known crescent-shaped beach, identified by the national tourism portal for its clear water and palm-lined shoreline. Confirm local access, sea conditions and any applicable community guidance before visiting.',
+ NULL,1.69039,7.44201,1,
+ 'Coordinates: OpenStreetMap beach feature (1.69039, 7.44201), surfaced by Mapcarta: https://mapcarta.com/17168216. Photo camera position independently recorded near the beach at 1.689590, 7.441092: https://commons.wikimedia.org/wiki/File:Praia_Banana_-_panoramio.jpg.'),
 
 ('Praia Grande – Príncipe','São Tomé and Príncipe','Beach',0,NULL,NULL,NULL,
- 'A large, relatively secluded beach on Príncipe. The national tourism portal identifies it as an important sea-turtle nesting area; observe wildlife guidance and avoid disturbing nesting sites.',
- NULL,NULL,NULL,0,
- 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+ 'Príncipe’s large beach, described by the national tourism portal as lying between Ponta Café and Ponta do Pico Negro, near the Bibi River mouth and Neves Ferreira. The portal identifies it as a sea-turtle nesting area; visitors must follow conservation guidance and never disturb nesting turtles.',
+ NULL,1.66971,7.44797,1,
+ 'Coordinates: OpenStreetMap beach feature (1.66971, 7.44797), surfaced by Mapcarta: https://mapcarta.com/17167890. Feature selected by cross-checking the official tourism portal description of Praia Grande: https://turismo.gov.st/en/organiser-mon-sejour/que-faire-sao-tome-e-principe/nature-and-adventure-activities. OSM feature point, not surveyed beach boundary.'),
 
 ('Pico Papagaio','São Tomé and Príncipe','Nature',0,NULL,NULL,NULL,
- 'A forested peak in Príncipe’s Natural Park, described by the national tourism portal as approximately 700 metres high. A summit hike should be planned with local guidance and current access information.',
- NULL,NULL,NULL,0,
- 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+ 'A forested peak in Príncipe’s Natural Park, described by the national tourism portal as approximately 700 metres high. The Natural Parks authority identifies a marked Pico Papagaio trail; access is regulated and requires an accredited park guide.',
+ NULL,1.6104,7.3918,1,
+ 'Coordinates: OpenStreetMap natural=peak node 2509046780 (1.6104, 7.3918), surfaced by Mapcarta: https://mapcarta.com/N2509046780. Trail/access guidance: https://parques.st/trilhas/. The Commons photograph shows Pico Papagaio rising behind Santo António, not a summit close-up.'),
 
 ('Oquepipi Waterfall','São Tomé and Príncipe','Waterfall',0,NULL,NULL,NULL,
- 'A waterfall in the Autonomous Region of Príncipe with a freshwater pool. Confirm access, water conditions and local guidance before visiting.',
- NULL,NULL,NULL,0,
- 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+ 'A waterfall and natural pool on Príncipe, reached by a rainforest trail. The Natural Parks authority describes Oquê Pipi as a 30-metre waterfall and requires visitors on park trails to be accompanied by an accredited guide and follow current access rules.',
+ NULL,1.597778,7.413889,1,
+ 'Coordinates converted from the published geosite coordinates 1°35′52″N, 7°24′50″E in the peer-reviewed study: https://link.springer.com/article/10.1007/s12371-023-00887-w. Official trail/access guidance: https://parques.st/trilhas/.'),
 
 ('Santo António – Príncipe','São Tomé and Príncipe','Culture',0,NULL,NULL,NULL,
- 'The principal town on Príncipe. The official tourism guide highlights the Government Palace, Praça Marcelo da Veiga and the town’s streets as points of cultural interest.',
- NULL,NULL,NULL,0,
- 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact town-centre or attraction pin before publishing a map marker.');
+ 'The principal town and administrative centre of Príncipe. The official tourism guide highlights the Government Palace, Praça Marcelo da Veiga and the town streets as cultural points of interest.',
+ NULL,1.638611,7.420556,1,
+ 'Coordinates: administrative-centre reference for Santo António in the UK Government São Tomé and Príncipe Toponymic Factfile (1°38′19″N, 7°25′14″E): https://assets.publishing.service.gov.uk/media/68aee1d3969253904d155896/Sao_Tome_and_Principe_Toponymic_Factfile.pdf. Checked against Commons geotagged town photographs.');
+
+-- Sprint 1.7: media attribution metadata. Only reuse images with an explicit licence.
+UPDATE destinations SET
+ image='https://upload.wikimedia.org/wikipedia/commons/a/af/SUN_-_Main_house_of_Roca_Sundy%2C_Pr%C3%ADncipe%2C_Sao_Tome_and_Pr%C3%ADncipe%2C_2021.jpg',
+ image_credit='Josep M. Gracia', image_license='CC BY-SA 4.0',
+ image_source_url='https://commons.wikimedia.org/wiki/File:SUN_-_Main_house_of_Roca_Sundy,_Principe,_Sao_Tome_and_Principe,_2021.jpg',
+ image_license_url='https://creativecommons.org/licenses/by-sa/4.0/'
+WHERE name='Roça Sundy' AND country='São Tomé and Príncipe';
+
+UPDATE destinations SET
+ image='https://upload.wikimedia.org/wikipedia/commons/c/c5/Praia_Banana_-_panoramio.jpg',
+ image_credit='Adelino Manuel Pinheiro Marques da Silva', image_license='CC BY-SA 3.0',
+ image_source_url='https://commons.wikimedia.org/wiki/File:Praia_Banana_-_panoramio.jpg',
+ image_license_url='https://creativecommons.org/licenses/by-sa/3.0/'
+WHERE name='Praia Banana' AND country='São Tomé and Príncipe';
+
+UPDATE destinations SET
+ image='https://upload.wikimedia.org/wikipedia/commons/4/4f/Pico_Papagaio_%2820504263334%29.jpg',
+ image_credit='David Stanley', image_license='CC BY 2.0',
+ image_source_url='https://commons.wikimedia.org/wiki/File:Pico_Papagaio_(20504263334).jpg',
+ image_license_url='https://creativecommons.org/licenses/by/2.0/'
+WHERE name='Pico Papagaio' AND country='São Tomé and Príncipe';
+
+UPDATE destinations SET
+ image='https://upload.wikimedia.org/wikipedia/commons/3/3f/Street_in_Santo_Antonio_-_Principe_2015.jpg',
+ image_credit='David Stanley', image_license='CC BY 2.0',
+ image_source_url='https://commons.wikimedia.org/wiki/File:Street_in_Santo_Antonio_-_Principe_2015.jpg',
+ image_license_url='https://creativecommons.org/licenses/by/2.0/'
+WHERE name='Santo António – Príncipe' AND country='São Tomé and Príncipe';
