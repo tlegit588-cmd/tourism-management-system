@@ -1,53 +1,334 @@
-// Cloudflare Worker API - Tourism Management System
-// Bindings: env.DB (D1), env.ASSETS (static assets)
-// NOTE: Prototype API. Authentication and authorization are not yet implemented.
-const cors = {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type'};
-const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json',...cors}});
+// Emerald of the Equator — Cloudflare Worker API
+// Bindings: env.DB (D1), env.ASSETS (static assets), env.ADMIN_SETUP_TOKEN (secret)
+// Admin setup: POST /api/admin/setup with {email,password} and x-admin-setup-token header.
+// Admin sessions are opaque, hashed in D1, HttpOnly, Secure and SameSite=Strict.
+const SESSION_COOKIE = "__Host-eoe_session";
+const SESSION_TTL = 8 * 60 * 60;
+const PBKDF2_ITERATIONS = 120000;
+const MAX_BODY_BYTES = 16 * 1024;
+
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }
+  });
+
+const bytesToHex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const hexToBytes = (hex) => new Uint8Array(hex.match(/.{1,2}/g).map((x) => parseInt(x, 16)));
+const randomHex = (length) => bytesToHex(crypto.getRandomValues(new Uint8Array(length)));
+const sha256 = async (value) => bytesToHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+
+async function passwordHash(password, salt = randomHex(16)) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: hexToBytes(salt), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+    material,
+    256
+  );
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${bytesToHex(bits)}`;
+}
+
+async function verifyPassword(password, stored) {
+  const [scheme, iterationsText, salt, expected] = String(stored || "").split("$");
+  if (scheme !== "pbkdf2" || Number(iterationsText) !== PBKDF2_ITERATIONS || !salt || !expected) return false;
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: hexToBytes(salt), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+    material,
+    256
+  );
+  const actual = bytesToHex(bits);
+  if (actual.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < actual.length; i++) diff |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
+
+function cookieValue(request, name) {
+  const cookie = request.headers.get("Cookie") || "";
+  for (const part of cookie.split(";")) {
+    const index = part.indexOf("=");
+    if (index >= 0 && part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
+  }
+  return null;
+}
+
+function sessionCookie(value, maxAge = SESSION_TTL) {
+  return `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+}
+
+function sameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return true; // Non-browser clients may omit Origin; cookie policy still applies.
+  try { return new URL(origin).host === new URL(request.url).host; } catch { return false; }
+}
+
+async function readJson(request) {
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > MAX_BODY_BYTES) throw new Error("Request body too large");
+  const body = await request.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid JSON body");
+  return body;
+}
+
+async function requireAdmin(request, env) {
+  const token = cookieValue(request, SESSION_COOKIE);
+  if (!token || !env.DB) return null;
+  const tokenHash = await sha256(token);
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.DB.prepare(
+    "SELECT a.id, a.email FROM admin_sessions s JOIN admins a ON a.id=s.admin_id WHERE s.token_hash=? AND s.expires_at>?"
+  ).bind(tokenHash, now).first();
+  if (!row) return null;
+  await env.DB.prepare("UPDATE admin_sessions SET last_used_at=? WHERE token_hash=?").bind(now, tokenHash).run();
+  return row;
+}
+
+function validEmail(email) {
+  return typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 export default {
- async fetch(req,env){
-  if(req.method==='OPTIONS') return new Response(null,{headers:cors});
-  const url=new URL(req.url); const path=url.pathname; const db=env.DB;
-  try{
-   if(path==='/api/health') return json({ok:true,app:env.APP_NAME||'Emerald of the Equator'});
-   if(path==='/api/destinations'&&req.method==='GET'){
-     let q='SELECT * FROM destinations WHERE 1=1'; const p=[];
-     if(url.searchParams.get('search')){q+=' AND (name LIKE ? OR country LIKE ?)';p.push(`%${url.searchParams.get('search')}%`,`%${url.searchParams.get('search')}%`);}
-     if(url.searchParams.get('category')){q+=' AND category=?';p.push(url.searchParams.get('category'));}
-     if(url.searchParams.get('minRating')){q+=' AND rating>=?';p.push(Number(url.searchParams.get('minRating')));}
-     const r=await db.prepare(q).bind(...p).all(); return json(r.results);
-   }
-   if(path==='/api/packages'&&req.method==='GET'){const r=await db.prepare('SELECT * FROM packages').all(); return json(r.results.map(x=>({...x,itinerary:JSON.parse(x.itinerary||'[]'),inclusions:JSON.parse(x.inclusions||'[]'),exclusions:JSON.parse(x.exclusions||'[]')})));}
-   if(path==='/api/bookings'&&req.method==='GET'){const r=await db.prepare('SELECT * FROM bookings ORDER BY created_at DESC').all(); return json(r.results);}
-   if(path==='/api/bookings'&&req.method==='POST'){
-     const b=await req.json(); if(!b.customer_name||!b.email||!b.package_id) return json({error:'Missing fields'},400);
-     const pkg=await db.prepare('SELECT * FROM packages WHERE id=?').bind(b.package_id).first(); if(!pkg) return json({error:'Package not found'},404);
-     if(pkg.seats_left < b.travellers) return json({error:'Not enough seats'},400);
-     const total=pkg.price*b.travellers; const code='BK-'+(1000+Math.floor(Math.random()*9000));
-     await db.prepare('INSERT INTO bookings (booking_code,customer_name,email,phone,package_id,package_title,destination,travel_date,travellers,total_price,status,payment_status,special_requests) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(code,b.customer_name,b.email,b.phone||'',pkg.id,pkg.title,pkg.destination,b.travel_date,b.travellers,total,'Confirmed','Pending',b.special_requests||'').run();
-     await db.prepare('UPDATE packages SET seats_left=seats_left-? WHERE id=?').bind(b.travellers,pkg.id).run();
-     await db.prepare('INSERT INTO customers (name,email,phone,country,total_bookings,total_spent,last_trip) VALUES (?,?,?,?,1,?,?) ON CONFLICT(email) DO UPDATE SET total_bookings=total_bookings+1,total_spent=total_spent+excluded.total_spent,last_trip=excluded.last_trip').bind(b.customer_name,b.email,b.phone||'',b.country||'',total,b.travel_date).run();
-     return json({ok:true,booking_code:code,total_price:total},201);
-   }
-   if(path.startsWith('/api/bookings/')&&req.method==='PATCH'){
-     const id=path.split('/').pop(); const b=await req.json();
-     const cur=await db.prepare('SELECT * FROM bookings WHERE id=?').bind(id).first(); if(!cur) return json({error:'Not found'},404);
-     if(b.status==='Cancelled' && cur.status!=='Cancelled'){ await db.prepare('UPDATE packages SET seats_left=seats_left+? WHERE id=?').bind(cur.travellers,cur.package_id).run(); await db.prepare('UPDATE bookings SET status=?, payment_status=? WHERE id=?').bind('Cancelled','Refunded',id).run(); }
-     else { await db.prepare('UPDATE bookings SET status=COALESCE(?,status), payment_status=COALESCE(?,payment_status) WHERE id=?').bind(b.status||null,b.payment_status||null,id).run(); }
-     return json({ok:true});
-   }
-   if(path==='/api/guides'&&req.method==='GET'){const r=await db.prepare('SELECT * FROM guides').all(); return json(r.results);}
-   if(path==='/api/guides'&&req.method==='POST'){const g=await req.json(); await db.prepare('INSERT INTO guides (name,specialty,languages,experience,rating,status,phone,email,photo,bio) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(g.name,g.specialty,g.languages||'English',g.experience||3,g.rating||4.5,g.status||'Available',g.phone||'',g.email||'',g.photo||'',g.bio||'').run(); return json({ok:true},201);}
-   if(path==='/api/customers'&&req.method==='GET'){const r=await db.prepare('SELECT *, CASE WHEN total_spent>=5000 THEN "Platinum" WHEN total_spent>=1500 THEN "Gold" WHEN total_spent>=500 THEN "Silver" ELSE "Bronze" END as tier FROM customers ORDER BY total_spent DESC').all(); return json(r.results);}
-   if(path==='/api/reports'&&req.method==='GET'){
-     const rev=await db.prepare("SELECT strftime('%Y-%m',created_at) as month, SUM(total_price) as revenue, COUNT(*) as bookings FROM bookings WHERE status!='Cancelled' GROUP BY month ORDER BY month DESC LIMIT 12").all();
-     const cat=await db.prepare("SELECT p.category as category, COUNT(*) as bookings, SUM(b.total_price) as revenue FROM bookings b JOIN packages p ON b.package_id=p.id GROUP BY p.category").all();
-     const top=await db.prepare("SELECT destination, COUNT(*) as bookings, SUM(total_price) as revenue FROM bookings GROUP BY destination ORDER BY bookings DESC LIMIT 5").all();
-     return json({revenueByMonth:rev.results,bookingsByCategory:cat.results,topDestinations:top.results});
-   }
-   if(path==='/api/admin/tours'&&req.method==='POST'){const t=await req.json(); await db.prepare('INSERT INTO packages (title,destination,category,price,duration,max_group,seats_left,rating,image,description,itinerary,inclusions,exclusions) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(t.title,t.destination,t.category,t.price,t.duration,t.max_group||20,t.max_group||20,t.rating||4.5,t.image||'',t.description||'',JSON.stringify(t.itinerary||[]),JSON.stringify(t.inclusions||[]),JSON.stringify(t.exclusions||[])).run(); return json({ok:true},201);}
-   if(path.startsWith('/api/admin/tours/')&&req.method==='DELETE'){await db.prepare('DELETE FROM packages WHERE id=?').bind(path.split('/').pop()).run(); return json({ok:true});}
-   if(!path.startsWith('/api/')) return env.ASSETS.fetch(req);
-   return json({error:'Not found'},404);
-  }catch(e){ return json({error:'Internal server error'},500); }
- }
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const method = request.method.toUpperCase();
+
+    if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!env.DB) return json({ error: "Database binding is unavailable" }, 503);
+    if (["POST", "PATCH", "DELETE"].includes(method) && !sameOrigin(request)) {
+      return json({ error: "Cross-origin request rejected" }, 403);
+    }
+
+    try {
+      if (method === "GET" && path === "/api/health") {
+        return json({ ok: true, app: env.APP_NAME || "Emerald of the Equator" });
+      }
+
+      if (method === "POST" && path === "/api/admin/setup") {
+        if (!env.ADMIN_SETUP_TOKEN) return json({ error: "Admin setup is not enabled. Configure ADMIN_SETUP_TOKEN first." }, 503);
+        const supplied = request.headers.get("x-admin-setup-token") || "";
+        if (supplied.length !== env.ADMIN_SETUP_TOKEN.length) return json({ error: "Unauthorized" }, 401);
+        let mismatch = 0;
+        for (let i = 0; i < supplied.length; i++) mismatch |= supplied.charCodeAt(i) ^ env.ADMIN_SETUP_TOKEN.charCodeAt(i);
+        if (mismatch !== 0) return json({ error: "Unauthorized" }, 401);
+        const existing = await env.DB.prepare("SELECT COUNT(*) AS total FROM admins").first();
+        if (Number(existing?.total || 0) > 0) return json({ error: "Administrator is already configured" }, 409);
+        const body = await readJson(request);
+        const email = String(body.email || "").trim().toLowerCase();
+        const password = body.password;
+        if (!validEmail(email) || typeof password !== "string" || password.length < 12 || password.length > 256) {
+          return json({ error: "Provide a valid email and a password between 12 and 256 characters" }, 400);
+        }
+        const hash = await passwordHash(password);
+        await env.DB.prepare("INSERT INTO admins (email,password_hash) VALUES (?,?)").bind(email, hash).run();
+        return json({ ok: true, message: "Administrator created. Sign in at /api/admin/login." }, 201);
+      }
+
+      if (method === "POST" && path === "/api/admin/login") {
+        const body = await readJson(request);
+        const email = String(body.email || "").trim().toLowerCase();
+        const password = typeof body.password === "string" ? body.password : "";
+        if (!validEmail(email) || !password || password.length > 256) return json({ error: "Invalid email or password" }, 400);
+
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        const now = Math.floor(Date.now() / 1000);
+        const attempt = await env.DB.prepare("SELECT attempts, window_started_at FROM admin_login_attempts WHERE ip=?").bind(ip).first();
+        if (attempt && now - Number(attempt.window_started_at) < 900 && Number(attempt.attempts) >= 8) {
+          return json({ error: "Too many login attempts. Try again in 15 minutes." }, 429, { "Retry-After": "900" });
+        }
+
+        const admin = await env.DB.prepare("SELECT id,email,password_hash FROM admins WHERE email=?").bind(email).first();
+        const valid = admin ? await verifyPassword(password, admin.password_hash) : false;
+        if (!valid) {
+          await env.DB.prepare(
+            "INSERT INTO admin_login_attempts (ip,attempts,window_started_at) VALUES (?,1,?) ON CONFLICT(ip) DO UPDATE SET attempts=CASE WHEN window_started_at<? THEN 1 ELSE attempts+1 END, window_started_at=CASE WHEN window_started_at<? THEN excluded.window_started_at ELSE window_started_at END"
+          ).bind(ip, now, now - 900, now - 900).run();
+          return json({ error: "Invalid email or password" }, 401);
+        }
+
+        await env.DB.prepare("DELETE FROM admin_login_attempts WHERE ip=?").bind(ip).run();
+        const token = randomHex(32);
+        const expiresAt = now + SESSION_TTL;
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM admin_sessions WHERE expires_at<=?").bind(now),
+          env.DB.prepare("INSERT INTO admin_sessions (admin_id,token_hash,expires_at,last_used_at) VALUES (?,?,?,?)").bind(admin.id, await sha256(token), expiresAt, now)
+        ]);
+        return json({ ok: true, admin: { email: admin.email } }, 200, { "Set-Cookie": sessionCookie(token) });
+      }
+
+      if (method === "POST" && path === "/api/admin/logout") {
+        const token = cookieValue(request, SESSION_COOKIE);
+        if (token) await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await sha256(token)).run();
+        return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
+      }
+
+      if (method === "GET" && path === "/api/admin/me") {
+        const admin = await requireAdmin(request, env);
+        return admin ? json({ authenticated: true, admin: { email: admin.email } }) : json({ authenticated: false }, 401);
+      }
+
+      if (method === "GET" && path === "/api/destinations") {
+        let sql = "SELECT id,name,country,category,price,rating,duration,best_season,description,image FROM destinations WHERE 1=1";
+        const values = [];
+        const search = url.searchParams.get("search");
+        const category = url.searchParams.get("category");
+        const minRating = url.searchParams.get("minRating");
+        if (search) { sql += " AND (name LIKE ? OR country LIKE ?)"; values.push(`%${search.slice(0, 80)}%`, `%${search.slice(0, 80)}%`); }
+        if (category) { sql += " AND category=?"; values.push(category.slice(0, 60)); }
+        if (minRating && Number.isFinite(Number(minRating))) { sql += " AND rating>=?"; values.push(Math.max(0, Math.min(5, Number(minRating)))); }
+        const result = await env.DB.prepare(sql + " ORDER BY name").bind(...values).all();
+        return json(result.results);
+      }
+
+      if (method === "GET" && path === "/api/packages") {
+        const result = await env.DB.prepare(
+          "SELECT id,title,destination_id,destination,category,price,duration,max_group,seats_left,rating,image,description,itinerary,inclusions,exclusions FROM packages ORDER BY title"
+        ).all();
+        return json(result.results.map((item) => ({
+          ...item,
+          itinerary: safeArray(item.itinerary),
+          inclusions: safeArray(item.inclusions),
+          exclusions: safeArray(item.exclusions)
+        })));
+      }
+
+      if (method === "GET" && path === "/api/guides") {
+        const result = await env.DB.prepare(
+          "SELECT id,name,specialty,languages,experience,rating,tours_completed,status,photo,bio FROM guides ORDER BY name"
+        ).all();
+        return json(result.results);
+      }
+
+      if (method === "POST" && path === "/api/bookings") {
+        const body = await readJson(request);
+        const packageId = Number(body.package_id);
+        const travellers = Number(body.travellers);
+        const travelDate = String(body.travel_date || "");
+        const customerName = String(body.customer_name || "").trim();
+        const email = String(body.email || "").trim().toLowerCase();
+        if (!Number.isInteger(packageId) || packageId < 1 ||
+            !Number.isInteger(travellers) || travellers < 1 || travellers > 20 ||
+            customerName.length < 2 || customerName.length > 120 ||
+            !validEmail(email) || !/^\d{4}-\d{2}-\d{2}$/.test(travelDate) ||
+            travelDate < new Date().toISOString().slice(0, 10)) {
+          return json({ error: "Please provide valid booking details and a future travel date" }, 400);
+        }
+        const pkg = await env.DB.prepare("SELECT id,title,destination,price,seats_left,max_group FROM packages WHERE id=?").bind(packageId).first();
+        if (!pkg) return json({ error: "Package not found" }, 404);
+        if (travellers > Number(pkg.max_group || 20)) return json({ error: "Traveller count exceeds the package group limit" }, 400);
+        const total = Number(pkg.price) * travellers;
+        if (!Number.isFinite(total) || total <= 0) return json({ error: "Package price is invalid" }, 400);
+        const bookingCode = "EOE-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+        const phone = String(body.phone || "").trim().slice(0, 40);
+        const country = String(body.country || "").trim().slice(0, 80);
+        const requests = String(body.special_requests || "").trim().slice(0, 1000);
+        const results = await env.DB.batch([
+          env.DB.prepare("UPDATE packages SET seats_left=seats_left-? WHERE id=? AND seats_left>=?").bind(travellers, packageId, travellers),
+          env.DB.prepare(
+            "INSERT INTO bookings (booking_code,customer_name,email,phone,package_id,package_title,destination,travel_date,travellers,total_price,status,payment_status,special_requests) SELECT ?,?,?,?,?,?,?,?,?,?,'Pending','Pending',? FROM packages WHERE id=? AND changes()>0"
+          ).bind(bookingCode, customerName, email, phone, pkg.id, pkg.title, pkg.destination, travelDate, travellers, total, requests, packageId),
+          env.DB.prepare(
+            "INSERT INTO customers (name,email,phone,country,total_bookings,total_spent,last_trip) SELECT ?,?,?,?,1,?,? WHERE changes()>0 ON CONFLICT(email) DO UPDATE SET total_bookings=total_bookings+1,total_spent=total_spent+excluded.total_spent,last_trip=excluded.last_trip"
+          ).bind(customerName, email, phone, country, total, travelDate)
+        ]);
+        if (Number(results[1]?.meta?.changes || 0) !== 1) return json({ error: "No seats remain for this package" }, 409);
+        return json({ ok: true, booking_code: bookingCode, total_price: total, status: "Pending" }, 201);
+      }
+
+      if (method === "GET" && path === "/api/bookings") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const result = await env.DB.prepare("SELECT id,booking_code,customer_name,email,phone,package_id,package_title,destination,travel_date,travellers,total_price,status,payment_status,special_requests,created_at FROM bookings ORDER BY created_at DESC").all();
+        return json(result.results);
+      }
+
+      if (path.startsWith("/api/bookings/") && method === "PATCH") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const id = Number(path.split("/").pop());
+        if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid booking ID" }, 400);
+        const body = await readJson(request);
+        const allowed = ["Pending", "Confirmed", "Completed", "Cancelled"];
+        if (!allowed.includes(body.status)) return json({ error: "Invalid booking status" }, 400);
+        const current = await env.DB.prepare("SELECT id,package_id,travellers,status FROM bookings WHERE id=?").bind(id).first();
+        if (!current) return json({ error: "Booking not found" }, 404);
+        if (current.status === "Cancelled" && body.status !== "Cancelled") return json({ error: "Cancelled bookings cannot be reopened" }, 409);
+        if (body.status === "Cancelled" && current.status !== "Cancelled") {
+          await env.DB.batch([
+            env.DB.prepare("UPDATE bookings SET status='Cancelled',payment_status='Cancelled' WHERE id=? AND status<>'Cancelled'").bind(id),
+            env.DB.prepare("UPDATE packages SET seats_left=MIN(max_group,seats_left+?) WHERE id=? AND changes()>0").bind(current.travellers, current.package_id)
+          ]);
+        } else {
+          await env.DB.prepare("UPDATE bookings SET status=? WHERE id=?").bind(body.status, id).run();
+        }
+        return json({ ok: true });
+      }
+
+      if (method === "POST" && path === "/api/guides") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const guide = await readJson(request);
+        const name = String(guide.name || "").trim();
+        if (name.length < 2 || name.length > 120) return json({ error: "Valid guide name is required" }, 400);
+        await env.DB.prepare(
+          "INSERT INTO guides (name,specialty,languages,experience,rating,status,phone,email,photo,bio) VALUES (?,?,?,?,?,?,?,?,?,?)"
+        ).bind(name, String(guide.specialty || "").slice(0, 100), String(guide.languages || "Portuguese, English").slice(0, 120), Math.max(0, Math.min(60, Number(guide.experience) || 0)), 4.5, "Available", "", "", String(guide.photo || "").slice(0, 500), String(guide.bio || "").slice(0, 1000)).run();
+        return json({ ok: true }, 201);
+      }
+
+      if (method === "GET" && ["/api/customers", "/api/reports"].includes(path)) {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        if (path === "/api/customers") {
+          const result = await env.DB.prepare(
+            "SELECT id,name,email,phone,country,total_bookings,total_spent,last_trip,CASE WHEN total_spent>=5000 THEN 'Platinum' WHEN total_spent>=1500 THEN 'Gold' WHEN total_spent>=500 THEN 'Silver' ELSE 'Bronze' END AS tier FROM customers ORDER BY total_spent DESC"
+          ).all();
+          return json(result.results);
+        }
+        const revenue = await env.DB.prepare("SELECT strftime('%Y-%m',created_at) AS month,SUM(total_price) AS revenue,COUNT(*) AS bookings FROM bookings WHERE status<>'Cancelled' GROUP BY month ORDER BY month DESC LIMIT 12").all();
+        const categories = await env.DB.prepare("SELECT p.category AS category,COUNT(*) AS bookings,SUM(b.total_price) AS revenue FROM bookings b JOIN packages p ON b.package_id=p.id WHERE b.status<>'Cancelled' GROUP BY p.category").all();
+        const destinations = await env.DB.prepare("SELECT destination,COUNT(*) AS bookings,SUM(total_price) AS revenue FROM bookings WHERE status<>'Cancelled' GROUP BY destination ORDER BY bookings DESC LIMIT 5").all();
+        return json({ revenueByMonth: revenue.results, bookingsByCategory: categories.results, topDestinations: destinations.results });
+      }
+
+      if (method === "POST" && path === "/api/admin/tours") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const tour = await readJson(request);
+        const title = String(tour.title || "").trim();
+        const destination = String(tour.destination || "").trim();
+        const price = Number(tour.price);
+        const maxGroup = Number(tour.max_group || 20);
+        if (title.length < 3 || title.length > 160 || destination.length < 2 || destination.length > 120 ||
+            !Number.isFinite(price) || price <= 0 || price > 1000000 ||
+            !Number.isInteger(maxGroup) || maxGroup < 1 || maxGroup > 100) {
+          return json({ error: "Please provide a valid tour title, destination, price and group size" }, 400);
+        }
+        await env.DB.prepare(
+          "INSERT INTO packages (title,destination,category,price,duration,max_group,seats_left,rating,image,description,itinerary,inclusions,exclusions) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        ).bind(title, destination, String(tour.category || "Experience").slice(0, 80), price, String(tour.duration || "").slice(0, 80), maxGroup, maxGroup, 4.5, String(tour.image || "").slice(0, 500), String(tour.description || "").slice(0, 2000), JSON.stringify(Array.isArray(tour.itinerary) ? tour.itinerary : []), JSON.stringify(Array.isArray(tour.inclusions) ? tour.inclusions : []), JSON.stringify(Array.isArray(tour.exclusions) ? tour.exclusions : [])).run();
+        return json({ ok: true }, 201);
+      }
+
+      if (method === "DELETE" && path.startsWith("/api/admin/tours/")) {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const id = Number(path.split("/").pop());
+        if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid tour ID" }, 400);
+        try {
+          const result = await env.DB.prepare("DELETE FROM packages WHERE id=?").bind(id).run();
+          return Number(result.meta?.changes || 0) ? json({ ok: true }) : json({ error: "Tour not found" }, 404);
+        } catch {
+          return json({ error: "This tour has booking history and cannot be deleted" }, 409);
+        }
+      }
+
+      return json({ error: "Not found" }, 404);
+    } catch (error) {
+      if (error?.message === "Request body too large") return json({ error: error.message }, 413);
+      if (error instanceof SyntaxError) return json({ error: "Malformed JSON" }, 400);
+      console.error("API request failed:", error);
+      return json({ error: "Internal server error" }, 500);
+    }
+  }
 };
+
+function safeArray(value) {
+  try { const parsed = JSON.parse(value || "[]"); return Array.isArray(parsed) ? parsed : []; }
+  catch { return []; }
+}
