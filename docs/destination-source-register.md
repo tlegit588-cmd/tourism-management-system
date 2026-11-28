@@ -34,3 +34,19 @@ or the relevant community/operator before publishing them as visitor instruction
 The current curated seed intentionally does not add fictional guides, ratings, package
 prices, durations, or availability. Existing database records are not altered by changing
 this seed file; review and back up a live database before any separate cleanup.
+
+## Príncipe listings included without map coordinates
+
+The following six listings use descriptions from the official Príncipe tourism guide.
+They intentionally have null latitude/longitude and `location_verified=0`, so they appear
+in the destination catalogue but not on the public map until exact points are checked.
+
+- Roça Sundy — [official guide](https://turismo.gov.st/en/principe-island)
+- Praia Banana — [official guide](https://turismo.gov.st/en/principe-island)
+- Praia Grande — [official guide](https://turismo.gov.st/en/principe-island)
+- Pico Papagaio — [official guide](https://turismo.gov.st/en/principe-island)
+- Oquepipi Waterfall — [official guide](https://turismo.gov.st/en/principe-island)
+- Santo António — [official guide](https://turismo.gov.st/en/principe-island)
+
+UNESCO independently identifies Príncipe as a Biosphere Reserve designated in 2012:
+[UNESCO Man and the Biosphere Programme](https://www.unesco.org/en/mab/island-principe).
