@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS destinations (
   best_season TEXT,
   description TEXT,
   image TEXT,
+  latitude REAL,
+  longitude REAL,
+  location_verified INTEGER NOT NULL DEFAULT 0,
+  location_notes TEXT,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
