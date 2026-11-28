@@ -180,6 +180,43 @@ export default {
         return admin ? json({ authenticated: true, admin: { email: admin.email } }) : json({ authenticated: false }, 401);
       }
 
+      if (path === "/api/admin/accommodations" && method === "GET") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const result = await env.DB.prepare("SELECT * FROM accommodations ORDER BY island,name").all();
+        return json(result.results.map(item => ({ ...item, amenities: safeArray(item.amenities) })));
+      }
+
+      if (path === "/api/admin/accommodations" && method === "POST") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const body = await readJson(request);
+        const record = normalizeAccommodation(body);
+        if (record.error) return json({ error: record.error }, 400);
+        await env.DB.prepare(
+          "INSERT INTO accommodations (name,island,locality,accommodation_type,description,amenities,price_from,price_currency,website_url,email,phone,whatsapp,booking_url,image,image_credit,image_license,image_source_url,image_license_url,latitude,longitude,location_verified,is_verified,listing_status,listing_source_url,verification_notes,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)"
+        ).bind(...record.values).run();
+        return json({ ok: true }, 201);
+      }
+
+      if (path.startsWith("/api/admin/accommodations/") && method === "PATCH") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const id = Number(path.split("/").pop());
+        if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid accommodation ID" }, 400);
+        const body = await readJson(request);
+        const record = normalizeAccommodation(body);
+        if (record.error) return json({ error: record.error }, 400);
+        const result = await env.DB.prepare(
+          "UPDATE accommodations SET name=?,island=?,locality=?,accommodation_type=?,description=?,amenities=?,price_from=?,price_currency=?,website_url=?,email=?,phone=?,whatsapp=?,booking_url=?,image=?,image_credit=?,image_license=?,image_source_url=?,image_license_url=?,latitude=?,longitude=?,location_verified=?,is_verified=?,listing_status=?,listing_source_url=?,verification_notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?"
+        ).bind(...record.values,id).run();
+        return Number(result.meta?.changes||0) ? json({ ok: true }) : json({ error: "Accommodation not found" }, 404);
+      }
+
+      if (method === "GET" && path === "/api/accommodations") {
+        const result = await env.DB.prepare(
+          "SELECT id,name,island,locality,accommodation_type,description,amenities,price_from,price_currency,website_url,email,phone,whatsapp,booking_url,image,image_credit,image_license,image_source_url,image_license_url,latitude,longitude,location_verified FROM accommodations WHERE listing_status='published' AND is_verified=1 ORDER BY island,name"
+        ).all();
+        return json(result.results.map(item => ({ ...item, amenities: safeArray(item.amenities) })));
+      }
+
       if (method === "GET" && path === "/api/admin/destinations") {
         if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
         const result = await env.DB.prepare(
@@ -402,6 +439,45 @@ export default {
     }
   }
 };
+
+function normalizeAccommodation(body) {
+  const name = String(body.name || "").trim();
+  const island = String(body.island || "").trim();
+  const type = String(body.accommodation_type || "").trim();
+  const locality = String(body.locality || "").trim().slice(0,160);
+  const status = String(body.listing_status || "pending_review");
+  const price = body.price_from === "" || body.price_from == null ? null : Number(body.price_from);
+  const latitude = body.latitude === "" || body.latitude == null ? null : Number(body.latitude);
+  const longitude = body.longitude === "" || body.longitude == null ? null : Number(body.longitude);
+  const verified = body.is_verified === true;
+  const locationVerified = body.location_verified === true;
+  const amenities = Array.isArray(body.amenities) ? body.amenities : String(body.amenities || "").split(",");
+  const cleanAmenities = [...new Set(amenities.map(x => String(x).trim().slice(0,60)).filter(Boolean))].slice(0,20);
+  if (name.length < 2 || name.length > 160 || !["São Tomé","Príncipe"].includes(island) ||
+      type.length < 2 || type.length > 80 || !["draft","pending_review","published","archived"].includes(status)) {
+    return { error: "Enter a valid property name, island, accommodation type and listing status" };
+  }
+  if (price !== null && (!Number.isFinite(price) || price < 0 || price > 1000000)) return { error: "Enter a valid nightly price or leave it blank" };
+  if ((latitude === null) !== (longitude === null) ||
+      (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+    return { error: "Enter both valid coordinates or leave both blank" };
+  }
+  if (locationVerified && latitude === null) return { error: "Coordinates are required before verifying a map location" };
+  if (status === "published" && !verified) return { error: "Verify the property before publishing it" };
+  const email = String(body.email || "").trim().slice(0,254);
+  if (email && !validEmail(email)) return { error: "Enter a valid contact email address" };
+  const url = (value,max=1000) => safeHttpUrl(String(value || ""),max) || null;
+  return { values: [
+    name,island,locality,type,String(body.description||"").trim().slice(0,2500),JSON.stringify(cleanAmenities),
+    price,String(body.price_currency||"EUR").trim().slice(0,3).toUpperCase()||"EUR",
+    url(body.website_url),email||null,String(body.phone||"").trim().slice(0,60)||null,
+    String(body.whatsapp||"").trim().slice(0,60)||null,url(body.booking_url),
+    url(body.image),String(body.image_credit||"").trim().slice(0,160)||null,
+    String(body.image_license||"").trim().slice(0,80)||null,url(body.image_source_url),url(body.image_license_url,500),
+    latitude,longitude,locationVerified?1:0,verified?1:0,status,url(body.listing_source_url),
+    String(body.verification_notes||"").trim().slice(0,1000)||null
+  ]};
+}
 
 function safeArray(value) {
   try { const parsed = JSON.parse(value || "[]"); return Array.isArray(parsed) ? parsed : []; }
