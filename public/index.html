@@ -15,7 +15,7 @@
 <header class="absolute z-10 w-full text-white"><nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
 <a href="#" class="text-lg font-bold tracking-wide">EMERALD <span class="font-light">OF THE EQUATOR</span></a>
 <button id="menuButton" class="rounded-lg border border-white/40 px-3 py-2 md:hidden" aria-label="Toggle menu">☰</button>
-<div id="navLinks" class="hidden items-center gap-7 text-sm md:flex"><a href="#discover">Discover</a><a href="#experiences">Experiences</a><a href="#packages">Tours</a><a href="#about">About</a><a href="#contact" class="rounded-full border border-white/70 px-5 py-2 hover:bg-white hover:text-emerald-950">Plan your visit</a></div>
+<div id="navLinks" class="hidden items-center gap-7 text-sm md:flex"><a href="#discover">Discover</a><a href="#experiences">Experiences</a><a href="#packages">Tours</a><a href="#providers">Local providers</a><a href="#about">About</a><a href="#contact" class="rounded-full border border-white/70 px-5 py-2 hover:bg-white hover:text-emerald-950">Plan your visit</a></div>
 </nav></header>
 <main>
 <section class="hero flex min-h-[660px] items-end text-white"><div class="mx-auto w-full max-w-7xl px-5 pb-20 pt-36">
@@ -36,6 +36,12 @@
 <div><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-300">Travel with meaning</p><h2 class="mt-3 text-3xl font-semibold md:text-4xl">More than a destination.</h2><p class="mt-5 leading-8 text-emerald-50/75">Meet local guides, experience Creole culture, explore cacao traditions and support responsible travel that values island communities and nature.</p></div>
 <div class="grid grid-cols-2 gap-4"><div class="glass rounded-2xl p-6"><div class="text-3xl">🌿</div><h3 class="mt-4 font-semibold">Nature</h3><p class="mt-2 text-sm text-emerald-50/70">Rainforest and biodiversity</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🏝️</div><h3 class="mt-4 font-semibold">Coastlines</h3><p class="mt-2 text-sm text-emerald-50/70">Beaches and marine life</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🍫</div><h3 class="mt-4 font-semibold">Heritage</h3><p class="mt-2 text-sm text-emerald-50/70">Cocoa and island history</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🤝</div><h3 class="mt-4 font-semibold">Community</h3><p class="mt-2 text-sm text-emerald-50/70">Local hosts and guides</p></div></div></div></section>
 <section id="packages" class="mx-auto max-w-7xl px-5 py-20"><div class="mb-9"><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-700">Curated journeys</p><h2 class="mt-3 text-3xl font-semibold md:text-4xl">Explore experiences</h2><p class="mt-3 max-w-2xl text-slate-600">Browse available tour ideas and send a booking enquiry. Details and availability are confirmed by the operator.</p></div><div class="mb-6 grid gap-3 sm:grid-cols-3"><label class="grid gap-1 text-sm font-medium">Search experiences<input id="packageSearch" type="search" placeholder="Tour name or destination" class="rounded-xl border border-slate-300 px-4 py-3"></label><label class="grid gap-1 text-sm font-medium">Experience type<select id="packageCategory" class="rounded-xl border border-slate-300 px-4 py-3"><option value="">All experience types</option></select></label><label class="grid gap-1 text-sm font-medium">Sort by<select id="packageSort" class="rounded-xl border border-slate-300 px-4 py-3"><option value="name">Name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div><div id="packagesGrid" class="grid gap-6 md:grid-cols-3"><p class="text-sm text-slate-500">Loading experiences…</p></div></section>
+
+<section id="providers" class="bg-emerald-50/70 py-20"><div class="mx-auto max-w-7xl px-5">
+ <div class="mb-8"><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-700">Local expertise</p><h2 class="mt-3 text-3xl font-semibold md:text-4xl">Meet local tourism providers</h2><p class="mt-3 max-w-2xl text-slate-600">Discover approved tour operators, local guides and experience providers. Contact details appear only where the provider has agreed to share them.</p></div>
+ <div class="mb-6 grid gap-3 sm:grid-cols-2"><label class="grid gap-1 text-sm font-medium">Search providers<input id="providerSearch" type="search" placeholder="Name, service or locality" class="rounded-xl border border-slate-300 px-4 py-3"></label><label class="grid gap-1 text-sm font-medium">Provider type<select id="providerType" class="rounded-xl border border-slate-300 px-4 py-3"><option value="">All provider types</option><option value="tour_operator">Tour operators</option><option value="local_guide">Local guides</option><option value="experience_provider">Experience providers</option><option value="community_organization">Community organisations</option></select></label></div>
+ <p id="providerStatus" class="mb-4 text-sm text-slate-500" role="status">Loading approved providers…</p><div id="providersGrid" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3"><p class="text-sm text-slate-500">Loading approved providers…</p></div>
+</div></section>
 <section id="booking" class="bg-emerald-50 py-20"><div class="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-2"><div><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-700">Booking enquiry</p><h2 class="mt-3 text-3xl font-semibold">Plan your island journey</h2><p class="mt-4 leading-7 text-slate-600">Submit an enquiry for a listed experience. Your request is not a confirmed reservation or payment.</p><p id="bookingMessage" class="mt-5 text-sm" aria-live="polite"></p></div>
 <form id="bookingForm" class="grid gap-4 rounded-2xl bg-white p-6 shadow-sm"><label class="grid gap-1 text-sm font-medium">Experience<select id="packageSelect" name="package_id" required class="rounded-lg border border-slate-300 px-3 py-3"><option value="">Choose an experience</option></select></label>
 <div class="grid gap-4 sm:grid-cols-2"><label class="grid gap-1 text-sm font-medium">Full name<input name="customer_name" required minlength="2" maxlength="120" class="rounded-lg border border-slate-300 px-3 py-3"></label><label class="grid gap-1 text-sm font-medium">Email<input name="email" type="email" required class="rounded-lg border border-slate-300 px-3 py-3"></label></div>
@@ -54,7 +60,7 @@ const money=v=>new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',
 $('#year').textContent=new Date().getFullYear();
 $('#menuButton').addEventListener('click',()=>$('#navLinks').classList.toggle('hidden'));
 const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());$('#travelDate').min=today.toISOString().slice(0,10);
-let packages=[],destinations=[],accommodations=[],destinationMap=null;
+let packages=[],destinations=[],accommodations=[],providers=[],destinationMap=null;
 function initDestinationMap(){
  const status=$('#mapStatus');
  if(!window.maplibregl){status.textContent='Map library could not load.';return;}
@@ -109,6 +115,25 @@ function renderAccommodations(){
  }).join(''):'<p class="text-sm text-slate-500">No verified accommodation listings match your filters yet. Please check back as local properties are onboarded.</p>';
 }
 
+
+function renderProviders(){
+ const q=$('#providerSearch').value.trim().toLowerCase(),type=$('#providerType').value;
+ const rows=providers.filter(x=>(!type||x.provider_type===type)&&(!q||[x.name,x.island,x.locality,x.description,(x.services||[]).join(' '),(x.languages||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+ const labels={tour_operator:'Tour operator',local_guide:'Local guide',experience_provider:'Experience provider',community_organization:'Community organisation'};
+ $('#providersGrid').innerHTML=rows.length?rows.map(x=>{
+  const services=(x.services||[]).map(v=>'<span class="rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-800">'+esc(v)+'</span>').join('');
+  const languages=(x.languages||[]).length?'<p class="mt-3 text-xs text-slate-500">Languages: '+esc(x.languages.join(', '))+'</p>':'';
+  const links=[];
+  if(x.website_url)links.push('<a class="underline" href="'+esc(x.website_url)+'" target="_blank" rel="noopener noreferrer">Website</a>');
+  if(x.email)links.push('<a class="underline" href="mailto:'+esc(x.email)+'">Email</a>');
+  if(x.phone)links.push('<a class="underline" href="tel:'+esc(x.phone)+'">Call</a>');
+  if(x.whatsapp){const n=String(x.whatsapp).replace(/\D/g,'');if(n.length>=8)links.push('<a class="underline" href="https://wa.me/'+esc(n)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>');}
+  return '<article class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">'+esc(labels[x.provider_type]||'Local provider')+' · '+esc(x.island)+'</p><h3 class="mt-2 text-xl font-semibold">'+esc(x.name)+'</h3><p class="mt-1 text-sm text-slate-500">'+esc(x.locality||x.island)+'</p><p class="mt-3 text-sm leading-6 text-slate-600">'+esc(x.description||'Contact this provider for service details.')+'</p>'+(services?'<div class="mt-4 flex flex-wrap gap-2">'+services+'</div>':'')+languages+(links.length?'<div class="mt-5 flex flex-wrap gap-4 text-sm font-semibold text-emerald-800">'+links.join('')+'</div>':'<p class="mt-5 text-xs text-slate-500">Contact channel available on request.</p>')+'</article>';
+ }).join(''):'<p class="text-sm text-slate-500">No approved providers match your search yet. Please check back as local providers are onboarded.</p>';
+}
+$('#providerSearch').addEventListener('input',renderProviders);
+$('#providerType').addEventListener('change',renderProviders);
+
 function renderPackages(){
  const q=$('#packageSearch').value.trim().toLowerCase(),cat=$('#packageCategory').value,sort=$('#packageSort').value;
  const rows=packages.filter(p=>(!cat||p.category===cat)&&(!q||[p.title,p.destination,p.category,p.description].join(' ').toLowerCase().includes(q)));
@@ -140,6 +165,7 @@ async function loadPublicData(){
    accommodations=await ar.json();$('#accommodationType').innerHTML='<option value="">All accommodation types</option>'+[...new Set(accommodations.map(x=>x.accommodation_type).filter(Boolean))].sort().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
    renderAccommodations();$('#accommodationStatus').textContent=accommodations.length+' verified accommodation listing(s).';
   }catch(err){$('#accommodationStatus').textContent='Accommodation listings are temporarily unavailable.';$('#accommodationsGrid').innerHTML='<p class="text-sm text-slate-500">Accommodation directory is temporarily unavailable.</p>';}
+  try{const vr=await fetch('/api/providers');if(!vr.ok)throw new Error('Provider directory unavailable');providers=await vr.json();renderProviders();$('#providerStatus').textContent=providers.length+' approved local provider(s).';}catch(err){$('#providerStatus').textContent='Local provider directory is temporarily unavailable.';$('#providersGrid').innerHTML='<p class="text-sm text-slate-500">Provider listings are temporarily unavailable.</p>';}
 
  }catch(e){$('#destinationStatus').textContent='Live listings could not be loaded. Please try again later.';$('#destinations').innerHTML='<p class="text-slate-500">Destination services are temporarily unavailable.</p>';$('#packagesGrid').innerHTML='<p class="text-slate-500">Tour listings are temporarily unavailable.</p>';}
 }
