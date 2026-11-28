@@ -217,3 +217,28 @@ do not run migration 0005 after creating the schema. The seed uses
 `INSERT OR IGNORE` and does not delete existing data. See
 [`docs/accommodation-directory-register.md`](docs/accommodation-directory-register.md)
 for the 22 candidate properties and the publishing checklist.
+
+
+## Sprint 1.9 — Accommodation verification and onboarding
+
+- Reviewed official operator pages for Omali, Praia Inhame, Sundy Praia, Bom Bom,
+  Belo Monte and Roça Sundy. Added only operator-published descriptions, contact
+  details and amenity claims to the corresponding candidate records.
+- Added migration `0006_accommodation_verification_enrichment.sql` for existing
+  databases and matching idempotent updates in `seed.sql` for new databases.
+- All enriched properties remain `pending_review` and `is_verified=0`: website
+  evidence does not replace direct operator confirmation or final administrator review.
+- Roça Sundy is explicitly flagged as temporarily closed for refurbishment by its
+  operator; it must remain unpublished until reopening is confirmed.
+- The admin accommodation list now surfaces contact and source links to support
+  follow-up. No rates, photographs, coordinates or direct-confirmation claims were added.
+
+For an existing database that already has Sprint 1.8 accommodation records, apply
+this additive update once:
+
+```bash
+npm run db:migrate:accommodation-verification
+```
+
+For a new database, the same operator-sourced updates are included at the end of
+`seed.sql`; do not run migration 0006 after seeding the fresh schema.
