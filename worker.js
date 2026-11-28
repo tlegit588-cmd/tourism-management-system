@@ -172,8 +172,71 @@ export default {
         return admin ? json({ authenticated: true, admin: { email: admin.email } }) : json({ authenticated: false }, 401);
       }
 
+      if (method === "GET" && path === "/api/admin/destinations") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const result = await env.DB.prepare(
+          "SELECT id,name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified,location_notes FROM destinations WHERE lower(country) LIKE '%sao tome%' OR lower(country) LIKE '%são tomé%' OR lower(country) LIKE '%principe%' OR lower(country) LIKE '%príncipe%' ORDER BY name"
+        ).all();
+        return json(result.results);
+      }
+
+      if (method === "POST" && path === "/api/admin/destinations") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const body = await readJson(request);
+        const name = String(body.name || "").trim();
+        const country = String(body.country || "").trim();
+        const category = String(body.category || "").trim();
+        const price = Number(body.price ?? 0);
+        const latitude = body.latitude === "" || body.latitude == null ? null : Number(body.latitude);
+        const longitude = body.longitude === "" || body.longitude == null ? null : Number(body.longitude);
+        const verified = body.location_verified === true;
+        const notes = String(body.location_notes || "").trim().slice(0, 500);
+        if (name.length < 2 || name.length > 160 || !/sao\s*tome|são\s*tomé|principe|príncipe/i.test(country) ||
+            category.length < 2 || category.length > 80 || !Number.isFinite(price) || price < 0 || price > 1000000) {
+          return json({ error: "Provide a valid destination name, São Tomé and Príncipe country, category and price" }, 400);
+        }
+        if ((latitude === null) !== (longitude === null) ||
+            (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+             !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+          return json({ error: "Enter both valid latitude and longitude coordinates, or leave both blank" }, 400);
+        }
+        if (verified && latitude === null) return json({ error: "Coordinates are required before marking a location verified" }, 400);
+        await env.DB.prepare(
+          "INSERT INTO destinations (name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified,location_notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        ).bind(name,country,category,price,Math.max(0,Math.min(5,Number(body.rating)||0)),String(body.duration||"").slice(0,80),String(body.best_season||"").slice(0,80),String(body.description||"").slice(0,2000),String(body.image||"").slice(0,500),latitude,longitude,verified?1:0,notes).run();
+        return json({ ok: true }, 201);
+      }
+
+      if (path.startsWith("/api/admin/destinations/") && method === "PATCH") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const id = Number(path.split("/").pop());
+        if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid destination ID" }, 400);
+        const body = await readJson(request);
+        const name = String(body.name || "").trim();
+        const country = String(body.country || "").trim();
+        const category = String(body.category || "").trim();
+        const price = Number(body.price ?? 0);
+        const latitude = body.latitude === "" || body.latitude == null ? null : Number(body.latitude);
+        const longitude = body.longitude === "" || body.longitude == null ? null : Number(body.longitude);
+        const verified = body.location_verified === true;
+        if (name.length < 2 || name.length > 160 || !/sao\s*tome|são\s*tomé|principe|príncipe/i.test(country) ||
+            category.length < 2 || category.length > 80 || !Number.isFinite(price) || price < 0 || price > 1000000) {
+          return json({ error: "Provide a valid destination name, São Tomé and Príncipe country, category and price" }, 400);
+        }
+        if ((latitude === null) !== (longitude === null) ||
+            (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+             !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+          return json({ error: "Enter both valid latitude and longitude coordinates, or leave both blank" }, 400);
+        }
+        if (verified && latitude === null) return json({ error: "Coordinates are required before marking a location verified" }, 400);
+        const result = await env.DB.prepare(
+          "UPDATE destinations SET name=?,country=?,category=?,price=?,rating=?,duration=?,best_season=?,description=?,image=?,latitude=?,longitude=?,location_verified=?,location_notes=? WHERE id=?"
+        ).bind(name,country,category,price,Math.max(0,Math.min(5,Number(body.rating)||0)),String(body.duration||"").slice(0,80),String(body.best_season||"").slice(0,80),String(body.description||"").slice(0,2000),String(body.image||"").slice(0,500),latitude,longitude,verified?1:0,String(body.location_notes||"").trim().slice(0,500),id).run();
+        return Number(result.meta?.changes||0) ? json({ ok: true }) : json({ error: "Destination not found" }, 404);
+      }
+
       if (method === "GET" && path === "/api/destinations") {
-        let sql = "SELECT id,name,country,category,price,rating,duration,best_season,description,image FROM destinations WHERE 1=1";
+        let sql = "SELECT id,name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified FROM destinations WHERE 1=1";
         const values = [];
         const search = url.searchParams.get("search");
         const category = url.searchParams.get("category");
