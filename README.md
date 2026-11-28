@@ -214,4 +214,6 @@ npm run db:migrate:accommodations
 
 For a brand-new database, use the updated `schema.sql` and then `seed.sql`;
 do not run migration 0005 after creating the schema. The seed uses
-`INSERT OR IGNORE` and does not delete existing data.
+`INSERT OR IGNORE` and does not delete existing data. See
+[`docs/accommodation-directory-register.md`](docs/accommodation-directory-register.md)
+for the 22 candidate properties and the publishing checklist.
