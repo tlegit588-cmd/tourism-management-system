@@ -1,0 +1,17 @@
+{
+  "name": "emerald-of-the-equator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tourism discovery and management platform for Sao Tome and Principe",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create tourism-db",
+    "db:setup": "wrangler d1 execute tourism-db --file=schema.sql --remote",
+    "db:seed": "wrangler d1 execute tourism-db --file=seed.sql --remote",
+    "db:query": "wrangler d1 execute tourism-db --command"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
