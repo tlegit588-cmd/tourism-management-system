@@ -51,7 +51,8 @@ CREATE TABLE IF NOT EXISTS accommodations (
   listing_source_url TEXT,
   verification_notes TEXT,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(name,island)
 );
 
 CREATE INDEX IF NOT EXISTS idx_accommodations_public ON accommodations(listing_status,is_verified,island);
