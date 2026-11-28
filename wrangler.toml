@@ -9,7 +9,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "tourism-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "f19fd8e6-4407-45f6-9222-7bb9c0fb86a8"
 
 [vars]
 APP_NAME = "Emerald of the Equator"
