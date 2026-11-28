@@ -11,7 +11,8 @@
     "db:migrate:auth": "wrangler d1 execute tourism-db --file=migrations/0002_admin_auth.sql --remote",
     "db:seed": "wrangler d1 execute tourism-db --file=seed.sql --remote",
     "db:query": "wrangler d1 execute tourism-db --command",
-    "db:migrate:destinations": "wrangler d1 execute tourism-db --file=migrations/0003_destination_coordinates.sql --remote"
+    "db:migrate:destinations": "wrangler d1 execute tourism-db --file=migrations/0003_destination_coordinates.sql --remote",
+    "db:migrate:media": "wrangler d1 execute tourism-db --file=migrations/0004_destination_media.sql --remote"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
