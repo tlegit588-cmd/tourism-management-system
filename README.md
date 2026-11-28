@@ -94,6 +94,28 @@ The database ID remains a placeholder. Never commit secrets or credentials.
 - Kept the public catalogue restricted to São Tomé and Príncipe.
 - Map exploration is intentionally deferred: the current destination schema has no latitude/longitude fields, and map pins must use verified coordinates rather than guessed locations.
 
+## Sprint 1.5 — Destination management and map
+
+- Destination records now support latitude, longitude, a public map-marker verification flag, and internal verification notes.
+- Administrators can create and edit São Tomé and Príncipe destination records from the dashboard.
+- The public MapLibre map displays only records explicitly marked as location-verified and containing valid coordinate pairs.
+- Unverified destinations remain in the destination catalogue but do not receive a map marker.
+- The map uses OpenStreetMap raster tiles and includes contributor attribution. Review the OpenStreetMap tile usage policy and select an appropriate hosted tile provider before high-traffic production use.
+
+### Database update
+
+For an existing database created before Sprint 1.5, apply the additive migration after configuring a local or remote D1 database:
+
+```bash
+npm run db:migrate:destinations
+```
+
+For a brand-new database, `schema.sql` already contains the coordinate columns; do not run migration `0003` again.
+
+### Coordinate verification
+
+Enter latitude and longitude from a reliable mapping source. Tick the verification checkbox only after checking the location. Do not use approximate coordinates as published markers. The migration adds the fields but does not automatically geocode existing destinations or mark any existing coordinates as verified.
+
 ## Project direction
 
 The first release focuses on São Tomé and Príncipe: destinations, attractions, accommodation, tour operators, guides, booking enquiries and an administrator workspace. International expansion can follow after the local platform is stable.
