@@ -40,6 +40,14 @@ The national tourism directory's agency category lists the following candidates 
 
 The PTRS source also describes local experience routes such as the Spice Route at Monte Café, the Organic Cocoa Route at Neves and the Homem da Capa Trail in Obô Natural Park. These routes are useful leads for identifying participating community hosts and guides; they are not treated as independent provider profiles or confirmed offers in this database. See [PTRS experiences](https://ptrs-st.org/en/experiences/).
 
+## Príncipe guide association lead
+
+| Candidate | Publicly described role | Source |
+|---|---|---|
+| Associação dos Guias Turísticos do Príncipe | The Natural Parks authority says the association coordinates accredited eco-guides assigned to visits in the Príncipe Natural Park | [Natural Parks — Guides](https://parques.st/guias/) |
+
+This is an organisational discovery lead, not a direct confirmation that the association has joined the platform. Contact the association through an official channel and obtain permission before publishing a profile or contact route.
+
 ## Guide verification and protected-area access
 
 The National Parks authority's guide information distinguishes the two islands:
