@@ -52,6 +52,8 @@ function showDetails(title,description,image,meta,extra=''){
  $('#detailDialog').showModal();
 }
 $('#closeDetail').addEventListener('click',()=>$('#detailDialog').close());
+$('#detailContent').addEventListener('click',e=>{const b=e.target.closest('[data-detail-enquire]');if(!b)return;$('#packageSelect').value=b.dataset.detailEnquire;$('#detailDialog').close();$('#booking').scrollIntoView({behavior:'smooth'});});
+
 $('#detailDialog').addEventListener('click',e=>{if(e.target===$('#detailDialog'))$('#detailDialog').close()});
 $('#closeConfirmation').addEventListener('click',()=>$('#confirmationDialog').close());
 function renderDestinations(){
