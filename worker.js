@@ -89,6 +89,14 @@ function validEmail(email) {
   return typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function safeHttpUrl(value, maxLength = 1000) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const parsed = new URL(value.trim());
+    return ["http:", "https:"].includes(parsed.protocol) ? parsed.href.slice(0, maxLength) : "";
+  } catch { return ""; }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -175,7 +183,7 @@ export default {
       if (method === "GET" && path === "/api/admin/destinations") {
         if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
         const result = await env.DB.prepare(
-          "SELECT id,name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified,location_notes FROM destinations WHERE lower(country) LIKE '%sao tome%' OR lower(country) LIKE '%são tomé%' OR lower(country) LIKE '%principe%' OR lower(country) LIKE '%príncipe%' ORDER BY name"
+          "SELECT id,name,country,category,price,rating,duration,best_season,description,image,image_credit,image_license,image_source_url,image_license_url,latitude,longitude,location_verified,location_notes FROM destinations WHERE lower(country) LIKE '%sao tome%' OR lower(country) LIKE '%são tomé%' OR lower(country) LIKE '%principe%' OR lower(country) LIKE '%príncipe%' ORDER BY name"
         ).all();
         return json(result.results);
       }
@@ -202,8 +210,8 @@ export default {
         }
         if (verified && latitude === null) return json({ error: "Coordinates are required before marking a location verified" }, 400);
         await env.DB.prepare(
-          "INSERT INTO destinations (name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified,location_notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
-        ).bind(name,country,category,price,Math.max(0,Math.min(5,Number(body.rating)||0)),String(body.duration||"").slice(0,80),String(body.best_season||"").slice(0,80),String(body.description||"").slice(0,2000),String(body.image||"").slice(0,500),latitude,longitude,verified?1:0,notes).run();
+          "INSERT INTO destinations (name,country,category,price,rating,duration,best_season,description,image,image_credit,image_license,image_source_url,image_license_url,latitude,longitude,location_verified,location_notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        ).bind(name,country,category,price,Math.max(0,Math.min(5,Number(body.rating)||0)),String(body.duration||"").slice(0,80),String(body.best_season||"").slice(0,80),String(body.description||"").slice(0,2000),safeHttpUrl(body.image,1000),String(body.image_credit||"").trim().slice(0,160),String(body.image_license||"").trim().slice(0,80),safeHttpUrl(body.image_source_url,1000),safeHttpUrl(body.image_license_url,500),latitude,longitude,verified?1:0,notes).run();
         return json({ ok: true }, 201);
       }
 
@@ -230,13 +238,13 @@ export default {
         }
         if (verified && latitude === null) return json({ error: "Coordinates are required before marking a location verified" }, 400);
         const result = await env.DB.prepare(
-          "UPDATE destinations SET name=?,country=?,category=?,price=?,rating=?,duration=?,best_season=?,description=?,image=?,latitude=?,longitude=?,location_verified=?,location_notes=? WHERE id=?"
-        ).bind(name,country,category,price,Math.max(0,Math.min(5,Number(body.rating)||0)),String(body.duration||"").slice(0,80),String(body.best_season||"").slice(0,80),String(body.description||"").slice(0,2000),String(body.image||"").slice(0,500),latitude,longitude,verified?1:0,String(body.location_notes||"").trim().slice(0,500),id).run();
+          "UPDATE destinations SET name=?,country=?,category=?,price=?,rating=?,duration=?,best_season=?,description=?,image=?,image_credit=?,image_license=?,image_source_url=?,image_license_url=?,latitude=?,longitude=?,location_verified=?,location_notes=? WHERE id=?"
+        ).bind(name,country,category,price,Math.max(0,Math.min(5,Number(body.rating)||0)),String(body.duration||"").slice(0,80),String(body.best_season||"").slice(0,80),String(body.description||"").slice(0,2000),safeHttpUrl(body.image,1000),String(body.image_credit||"").trim().slice(0,160),String(body.image_license||"").trim().slice(0,80),safeHttpUrl(body.image_source_url,1000),safeHttpUrl(body.image_license_url,500),latitude,longitude,verified?1:0,String(body.location_notes||"").trim().slice(0,500),id).run();
         return Number(result.meta?.changes||0) ? json({ ok: true }) : json({ error: "Destination not found" }, 404);
       }
 
       if (method === "GET" && path === "/api/destinations") {
-        let sql = "SELECT id,name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified FROM destinations WHERE 1=1";
+        let sql = "SELECT id,name,country,category,price,rating,duration,best_season,description,image,image_credit,image_license,image_source_url,image_license_url,latitude,longitude,location_verified FROM destinations WHERE 1=1";
         const values = [];
         const search = url.searchParams.get("search");
         const category = url.searchParams.get("category");
