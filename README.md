@@ -78,6 +78,13 @@ This is a security foundation, not a complete production security audit. Add mon
 
 The database ID remains a placeholder. Never commit secrets or credentials.
 
-## Frontend pages\n\n- Public website: `/`\n- Administrator workspace: `/admin.html`\n- The public catalogue filters destination and tour listings to São Tomé and Príncipe. Seed records are illustrative; verify every listing and operator before publication.\n- Booking enquiries are pending requests only; the current interface does not collect payment or guarantee availability.\n\n## Project direction
+## Frontend pages
+
+- Public website: `/`
+- Administrator workspace: `/admin.html`
+- The public catalogue filters destination and tour listings to São Tomé and Príncipe. Seed records are illustrative; verify every listing and operator before publication.
+- Booking enquiries are pending requests only; the current interface does not collect payment or guarantee availability.
+
+## Project direction
 
 The first release focuses on São Tomé and Príncipe: destinations, attractions, accommodation, tour operators, guides, booking enquiries and an administrator workspace. International expansion can follow after the local platform is stable.
