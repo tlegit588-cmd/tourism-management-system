@@ -1,4 +1,3 @@
--- Emerald of the Equator — Cloudflare D1 schema
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS destinations (
@@ -150,8 +149,6 @@ CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status);
 CREATE INDEX IF NOT EXISTS idx_packages_dest ON packages(destination_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON admin_sessions(expires_at);
 
--- Sprint 2.0: provider onboarding
-
 CREATE TABLE IF NOT EXISTS tourism_providers (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  name TEXT NOT NULL,
@@ -168,22 +165,6 @@ CREATE TABLE IF NOT EXISTS tourism_providers (
  UNIQUE(name,island)
 );
 CREATE INDEX IF NOT EXISTS idx_tourism_providers_public ON tourism_providers(listing_status,is_verified,profile_consent,provider_type,island);
-
--- ============================================================
--- STARTER DATA: researched destinations, accommodation leads,
--- and tourism-provider leads. Review safeguards are preserved.
--- ============================================================
-
--- Emerald of the Equator — curated São Tomé and Príncipe destination starter catalogue
--- Research reviewed 2026-11-28.
--- Each location_verified=1 entry has coordinates published by PTRS (Plataforma de Turismo
--- Responsável e Sustentável de São Tomé e Príncipe). Descriptions are based on the
--- official national tourism portal. Source URLs are retained in location_notes.
--- No operator ratings, prices, schedules, or availability are invented.
--- This file seeds researched destinations, accommodation discovery candidates and
--- tourism-provider discovery candidates. Accommodation/provider records remain
--- pending_review, unverified and unpublished. It does not create fictitious packages
--- or guide profiles. Running this file adds rows; it does not delete existing records.
 
 INSERT INTO destinations
 (name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified,location_notes)
@@ -253,7 +234,6 @@ VALUES
  NULL,1.638611,7.420556,1,
  'Coordinates: administrative-centre reference for Santo António in the UK Government São Tomé and Príncipe Toponymic Factfile (1°38′19″N, 7°25′14″E): https://assets.publishing.service.gov.uk/media/68aee1d3969253904d155896/Sao_Tome_and_Principe_Toponymic_Factfile.pdf. Checked against Commons geotagged town photographs.');
 
--- Sprint 1.7: media attribution metadata. Only reuse images with an explicit licence.
 UPDATE destinations SET
  image='https://upload.wikimedia.org/wikipedia/commons/a/af/SUN_-_Main_house_of_Roca_Sundy%2C_Pr%C3%ADncipe%2C_Sao_Tome_and_Pr%C3%ADncipe%2C_2021.jpg',
  image_credit='Josep M. Gracia', image_license='CC BY-SA 4.0',
@@ -282,10 +262,6 @@ UPDATE destinations SET
  image_license_url='https://creativecommons.org/licenses/by/2.0/'
 WHERE name='Santo António – Príncipe' AND country='São Tomé and Príncipe';
 
-
--- Sprint 1.8: accommodation candidates from the official national tourism directory.
--- All records remain pending_review; public API excludes them until property details
--- and operator contact have been verified and an administrator publishes the listing.
 INSERT OR IGNORE INTO accommodations
 (name,island,locality,accommodation_type,description,amenities,listing_status,listing_source_url,verification_notes)
 VALUES
@@ -314,9 +290,6 @@ VALUES
 ('Hotel Rural Praia Abade','Príncipe','Praia Abade','Guesthouse','Directory candidate. Confirm current operation, property details, amenities, photographs and direct contact with the property before publication.','[]','pending_review','https://visitsaotomeprincipe.st/en/node/25','Imported from the official national accommodation directory for administrator review. Not a booking confirmation or endorsement.'),
 ;
 
--- Sprint 1.9: enrich candidate records with facts published by property operators.
--- These are source-checked directory details, NOT direct operator confirmations.
--- Keep all records pending_review and unverified until the operator confirms the listing.
 UPDATE accommodations SET
   description='Operator-published property profile: hotel beside Lagarto Beach, with a restaurant, swimming pool and tropical gardens. Confirm current listing details directly before publication.',
   amenities='["Restaurant","Swimming pool","Tropical gardens","Breakfast","Wi-Fi","Airport transfers"]',
@@ -382,10 +355,6 @@ UPDATE accommodations SET
   verification_notes='Sprint 1.9 status warning: official operator website explicitly says Roça Sundy is temporarily closed for refurbishment and gives no reopening date. Contact published by operator: info.rocasundy@principecollection.com; +239 997 7521. Keep unpublished and unverified; recheck reopening before onboarding.'
 WHERE name='Hotel Roça Sundy' AND island='Príncipe';
 
--- Deliberately do not set is_verified=1 or listing_status='published'.
-
-
--- Sprint 2.0: unverified provider discovery candidates; not public by default.
 INSERT OR IGNORE INTO tourism_providers (name,provider_type,island,locality,description,services,languages,contact_consent,profile_consent,is_verified,listing_status,listing_source_url,verification_notes) VALUES ('HB Travel','tour_operator','São Tomé','Rua de Moçambique','Travel agency candidate listed in the national tourism directory.','[]','[]',0,0,0,'pending_review','https://visitsaotomeprincipe.st/en/node/37','Discovery lead only. Current operation, authority to represent, profile permission, contacts and services require direct confirmation.');
 INSERT OR IGNORE INTO tourism_providers (name,provider_type,island,locality,description,services,languages,contact_consent,profile_consent,is_verified,listing_status,listing_source_url,verification_notes) VALUES ('Mistral Voyages','tour_operator','São Tomé','Praia Lagarto','Travel agency candidate listed in the national tourism directory.','[]','[]',0,0,0,'pending_review','https://visitsaotomeprincipe.st/en/node/37','Discovery lead only. Current operation, authority to represent, profile permission, contacts and services require direct confirmation.');
 INSERT OR IGNORE INTO tourism_providers (name,provider_type,island,locality,description,services,languages,contact_consent,profile_consent,is_verified,listing_status,listing_source_url,verification_notes) VALUES ('Multiviagens','tour_operator','São Tomé','Rua 3 de Fevereiro','Travel agency candidate listed in the national tourism directory.','[]','[]',0,0,0,'pending_review','https://visitsaotomeprincipe.st/en/node/37','Discovery lead only. Current operation, authority to represent, profile permission, contacts and services require direct confirmation.');
@@ -400,5 +369,4 @@ INSERT OR IGNORE INTO tourism_providers (name,provider_type,island,locality,desc
 INSERT OR IGNORE INTO tourism_providers (name,provider_type,island,locality,description,services,languages,contact_consent,profile_consent,is_verified,listing_status,listing_source_url,verification_notes) VALUES ('Cacau Tour STP','tour_operator','São Tomé','Monte Café, Trindade','Tourism agency candidate listed in the national tourism directory.','[]','[]',0,0,0,'pending_review','https://visitsaotomeprincipe.st/en/node/37','Discovery lead only. Current operation, authority to represent, profile permission, contacts and services require direct confirmation.');
 INSERT OR IGNORE INTO tourism_providers (name,provider_type,island,locality,description,services,languages,contact_consent,profile_consent,is_verified,listing_status,listing_source_url,verification_notes) VALUES ('Associação Lussua Local Tour And Guide','community_organization','São Tomé','Monte Café, Mé-Zóchi','PTRS network candidate described as providing tourist guides in Obô Park.','[]','[]',0,0,0,'pending_review','https://ptrs-st.org/en/agua-grande-me-zochi-district-network/','Discovery lead only. Current operation, authority to represent, profile permission, contacts and services require direct confirmation.');
 
--- Sprint 2.0: Príncipe accredited-guide association candidate.
 INSERT OR IGNORE INTO tourism_providers (name,provider_type,island,locality,description,services,languages,contact_consent,profile_consent,is_verified,listing_status,listing_source_url,verification_notes) VALUES ('Associação dos Guias Turísticos do Príncipe','community_organization','Príncipe','Príncipe','The Natural Parks authority describes the association as coordinating accredited eco-guides for park visits.','[]','[]',0,0,0,'pending_review','https://parques.st/guias/','Discovery lead only. Current operation, authority to represent, profile permission, contacts and services require direct confirmation.');
