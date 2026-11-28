@@ -217,6 +217,33 @@ export default {
         return json(result.results.map(item => ({ ...item, amenities: safeArray(item.amenities) })));
       }
 
+
+      if (path === "/api/admin/providers" && method === "GET") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const result = await env.DB.prepare("SELECT * FROM tourism_providers ORDER BY provider_type,island,name").all();
+        return json(result.results.map(item => ({ ...item, services: safeArray(item.services), languages: safeArray(item.languages) })));
+      }
+      if (path === "/api/admin/providers" && method === "POST") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const record = normalizeProvider(await readJson(request));
+        if (record.error) return json({ error: record.error }, 400);
+        await env.DB.prepare("INSERT INTO tourism_providers (name,provider_type,island,locality,description,services,languages,website_url,email,phone,whatsapp,contact_consent,profile_consent,is_verified,listing_status,listing_source_url,verified_on,verification_contact,verification_method,verification_notes,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)").bind(...record.values).run();
+        return json({ ok: true }, 201);
+      }
+      if (path.startsWith("/api/admin/providers/") && method === "PATCH") {
+        if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
+        const id = Number(path.split("/").pop());
+        if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid provider ID" }, 400);
+        const record = normalizeProvider(await readJson(request));
+        if (record.error) return json({ error: record.error }, 400);
+        const result = await env.DB.prepare("UPDATE tourism_providers SET name=?,provider_type=?,island=?,locality=?,description=?,services=?,languages=?,website_url=?,email=?,phone=?,whatsapp=?,contact_consent=?,profile_consent=?,is_verified=?,listing_status=?,listing_source_url=?,verified_on=?,verification_contact=?,verification_method=?,verification_notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(...record.values,id).run();
+        return Number(result.meta?.changes||0) ? json({ ok: true }) : json({ error: "Provider not found" }, 404);
+      }
+      if (method === "GET" && path === "/api/providers") {
+        const result = await env.DB.prepare("SELECT id,name,provider_type,island,locality,description,services,languages,website_url,CASE WHEN contact_consent=1 THEN email ELSE NULL END AS email,CASE WHEN contact_consent=1 THEN phone ELSE NULL END AS phone,CASE WHEN contact_consent=1 THEN whatsapp ELSE NULL END AS whatsapp FROM tourism_providers WHERE listing_status='published' AND is_verified=1 AND profile_consent=1 ORDER BY provider_type,island,name").all();
+        return json(result.results.map(item => ({ ...item, services: safeArray(item.services), languages: safeArray(item.languages) })));
+      }
+
       if (method === "GET" && path === "/api/admin/destinations") {
         if (!await requireAdmin(request, env)) return json({ error: "Authentication required" }, 401);
         const result = await env.DB.prepare(
@@ -439,6 +466,19 @@ export default {
     }
   }
 };
+
+
+function normalizeProvider(body) {
+ const name=String(body.name||"").trim(),type=String(body.provider_type||"").trim(),island=String(body.island||"").trim(),status=String(body.listing_status||"pending_review");
+ const verified=body.is_verified===true,profileConsent=body.profile_consent===true,contactConsent=body.contact_consent===true;
+ const list=(v,max)=>[...new Set((Array.isArray(v)?v:String(v||"").split(",")).map(x=>String(x).trim().slice(0,max)).filter(Boolean))];
+ const services=list(body.services,100).slice(0,30),languages=list(body.languages,60).slice(0,15);
+ if(name.length<2||name.length>160||!["tour_operator","local_guide","experience_provider","community_organization"].includes(type)||!["São Tomé","Príncipe"].includes(island)||!["draft","pending_review","published","archived"].includes(status)) return {error:"Enter a valid provider name, type, island and listing status"};
+ if(status==="published"&&(!verified||!profileConsent||!/^\d{4}-\d{2}-\d{2}$/.test(String(body.verified_on||""))||!String(body.verification_contact||"").trim()||!String(body.verification_method||"").trim())) return {error:"Publishing requires verification, profile permission, a confirmation date, a representative and a verification method"};
+ const email=String(body.email||"").trim().slice(0,254);if(email&&!validEmail(email))return {error:"Enter a valid provider email address"};
+ const url=v=>safeHttpUrl(String(v||""))||null;
+ return {values:[name,type,island,String(body.locality||"").trim().slice(0,160),String(body.description||"").trim().slice(0,2500),JSON.stringify(services),JSON.stringify(languages),url(body.website_url),email||null,String(body.phone||"").trim().slice(0,60)||null,String(body.whatsapp||"").trim().slice(0,60)||null,contactConsent?1:0,profileConsent?1:0,verified?1:0,status,url(body.listing_source_url),/^\d{4}-\d{2}-\d{2}$/.test(String(body.verified_on||""))?String(body.verified_on):null,String(body.verification_contact||"").trim().slice(0,160)||null,String(body.verification_method||"").trim().slice(0,80)||null,String(body.verification_notes||"").trim().slice(0,1200)||null]};
+}
 
 function normalizeAccommodation(body) {
   const name = String(body.name || "").trim();
