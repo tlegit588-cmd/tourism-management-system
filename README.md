@@ -119,3 +119,32 @@ Enter latitude and longitude from a reliable mapping source. Tick the verificati
 ## Project direction
 
 The first release focuses on São Tomé and Príncipe: destinations, attractions, accommodation, tour operators, guides, booking enquiries and an administrator workspace. International expansion can follow after the local platform is stable.
+
+## Sprint 1.6 — Tourism content and destination verification
+
+The starter catalogue now contains seven researched São Tomé Island destinations:
+Lagoa Azul, Roça Monte Café, Bom Sucesso Botanical Garden, Obô Natural Park,
+Pico Cão Grande, São Nicolau Waterfall and Ilhéu das Rolas.
+
+- Descriptions are based on the national tourism portal (turismo.gov.st).
+- Coordinates are taken from the destination entries on the Plataforma de Turismo
+  Responsável e Sustentável de São Tomé e Príncipe (PTRS), with the source URL
+  stored in each record's internal `location_notes`.
+- `location_verified=1` means the published map point was checked against the
+  cited PTRS coordinate listing. It does not certify opening hours, road access,
+  safety conditions, facilities, operator quality or current availability.
+- Prices are set to zero as an undisclosed/unknown value; no ratings, trip durations,
+  seasons or stock photos are fabricated. Confirm local access and conditions before
+  publishing visitor instructions.
+- The seed file intentionally does not create fictitious tour packages or guide
+  profiles. Add real operators, guides and bookable experiences only after direct
+  verification and consent.
+- `seed.sql` is for a new/empty database or deliberate manual seeding. It only adds
+  rows; it does not clean existing demo records. Back up and review an existing D1
+  database before any cleanup or re-seeding.
+
+Research sources:
+- Official national tourism portal: https://turismo.gov.st/en
+- Official Príncipe destination guide: https://turismo.gov.st/en/principe-island
+- UNESCO — Príncipe Biosphere Reserve: https://www.unesco.org/en/mab/island-principe
+- PTRS destination map: https://ptrs-st.org/guia-sao-tome-e-principe/
