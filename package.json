@@ -13,7 +13,8 @@
     "db:query": "wrangler d1 execute tourism-db --command",
     "db:migrate:destinations": "wrangler d1 execute tourism-db --file=migrations/0003_destination_coordinates.sql --remote",
     "db:migrate:media": "wrangler d1 execute tourism-db --file=migrations/0004_destination_media.sql --remote",
-    "db:migrate:accommodations": "wrangler d1 execute tourism-db --file=migrations/0005_accommodations.sql --remote"
+    "db:migrate:accommodations": "wrangler d1 execute tourism-db --file=migrations/0005_accommodations.sql --remote",
+    "db:migrate:accommodation-verification": "wrangler d1 execute tourism-db --file=migrations/0006_accommodation_verification_enrichment.sql --remote"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
