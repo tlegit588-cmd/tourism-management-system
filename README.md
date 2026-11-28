@@ -185,3 +185,33 @@ For a brand-new database, `schema.sql` already contains the media columns and
 `seed.sql` includes the updated destination data; do not run migration 0004.
 The seed file only inserts records and applies destination updates; it does not
 delete existing records. Back up and review existing D1 data before seeding.
+
+## Sprint 1.8 — Accommodation directory
+
+- Added a dedicated accommodation table for hotels, eco-lodges, guesthouses,
+  resorts, heritage stays, apartments/villas and hostels on both islands.
+- Added public and administrator API endpoints. The public API returns only
+  records with both `listing_status='published'` and `is_verified=1`.
+- The admin dashboard can create and edit listings, set their review status,
+  record amenities, rates/currency, property contact/booking links, image credits
+  and licence, location coordinates and internal verification notes.
+- Publishing is blocked until the property is marked verified. Verifying a map
+  location requires both latitude and longitude. Property verification and
+  coordinate verification are separate checks.
+- The starter seed includes accommodation candidates from the official national
+  accommodation directory. They are all `pending_review`, have no invented
+  rates, contact details, amenities or photos, and are not publicly bookable.
+  Administrators must confirm current operation and direct property details before
+  publishing. The source directory is https://visitsaotomeprincipe.st/en/node/25.
+
+### Database update
+
+For an existing database, apply the additive migration once:
+
+```bash
+npm run db:migrate:accommodations
+```
+
+For a brand-new database, use the updated `schema.sql` and then `seed.sql`;
+do not run migration 0005 after creating the schema. The seed uses
+`INSERT OR IGNORE` and does not delete existing data.
