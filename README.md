@@ -124,7 +124,8 @@ The first release focuses on São Tomé and Príncipe: destinations, attractions
 
 The starter catalogue now contains 13 researched destination listings across both islands: seven São Tomé entries with mapped, source-checked coordinates, plus six Príncipe entries retained as unverified catalogue listings until exact site coordinates are confirmed:
 Lagoa Azul, Roça Monte Café, Bom Sucesso Botanical Garden, Obô Natural Park,
-Pico Cão Grande, São Nicolau Waterfall and Ilhéu das Rolas.
+Pico Cão Grande, São Nicolau Waterfall, Ilhéu das Rolas, Roça Sundy, Praia Banana,
+Praia Grande, Pico Papagaio, Oquepipi Waterfall and Santo António.
 
 - Descriptions are based on the national tourism portal (turismo.gov.st).
 - Coordinates are taken from the destination entries on the Plataforma de Turismo
