@@ -24,7 +24,11 @@
 <label class="grid gap-1 text-sm">Rating (optional)<input name="rating" type="number" min="0" max="5" step="0.1" value="0" class="rounded-lg border px-3 py-2"></label>
 <label class="grid gap-1 text-sm">Suggested duration<input name="duration" maxlength="80" placeholder="e.g. Half day" class="rounded-lg border px-3 py-2"></label>
 <label class="grid gap-1 text-sm">Best season<input name="best_season" maxlength="80" placeholder="To be confirmed" class="rounded-lg border px-3 py-2"></label>
-<label class="grid gap-1 text-sm">Image URL<input name="image" type="url" class="rounded-lg border px-3 py-2"></label>
+<label class="grid gap-1 text-sm sm:col-span-2">Image URL<input name="image" type="url" placeholder="https://…" class="rounded-lg border px-3 py-2"></label>
+<label class="grid gap-1 text-sm">Image credit<input name="image_credit" maxlength="160" placeholder="Photographer / creator" class="rounded-lg border px-3 py-2"></label>
+<label class="grid gap-1 text-sm">Image licence<input name="image_license" maxlength="80" placeholder="e.g. CC BY-SA 4.0" class="rounded-lg border px-3 py-2"></label>
+<label class="grid gap-1 text-sm sm:col-span-2">Image source page<input name="image_source_url" type="url" placeholder="Link to original image and attribution" class="rounded-lg border px-3 py-2"></label>
+<label class="grid gap-1 text-sm sm:col-span-2">Image licence URL<input name="image_license_url" type="url" placeholder="Link to the licence terms" class="rounded-lg border px-3 py-2"></label>
 <label class="grid gap-1 text-sm">Latitude<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="e.g. 0.0000" class="rounded-lg border px-3 py-2"></label>
 <label class="grid gap-1 text-sm">Longitude<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="e.g. 6.0000" class="rounded-lg border px-3 py-2"></label>
 <label class="flex items-center gap-2 text-sm sm:col-span-2"><input name="location_verified" type="checkbox" class="h-4 w-4"> I have checked these coordinates against a reliable map/source; publish this marker</label>
@@ -68,7 +72,7 @@ $('#destinationList').addEventListener('click',e=>{
  const b=e.target.closest('[data-edit-destination]');if(!b)return;
  const d=destinations.find(x=>String(x.id)===b.dataset.editDestination);if(!d)return;
  const form=$('#destinationForm');
- for(const key of ['name','country','category','price','rating','duration','best_season','image','latitude','longitude','location_notes','description'])form.elements[key].value=d[key]??'';
+ for(const key of ['name','country','category','price','rating','duration','best_season','image','image_credit','image_license','image_source_url','image_license_url','latitude','longitude','location_notes','description'])form.elements[key].value=d[key]??'';
  form.elements.destination_id.value=d.id;form.elements.location_verified.checked=Number(d.location_verified)===1;
  $('#destinationSaveBtn').textContent='Update destination';$('#destinationMessage').textContent='Editing '+d.name+'.';
  form.scrollIntoView({behavior:'smooth',block:'start'});
