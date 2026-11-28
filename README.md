@@ -7,7 +7,7 @@ Tourism discovery and management platform focused on São Tomé and Príncipe.
 - Cloudflare Workers with static asset delivery
 - Cloudflare D1
 - HTML, Tailwind CSS and JavaScript
-- MapLibre GL JS (planned integration)
+- MapLibre GL JS for verified destination map markers
 
 ## Repository layout
 
@@ -22,16 +22,26 @@ Tourism discovery and management platform focused on São Tomé and Príncipe.
 
 ## Setup
 
-1. Install Node.js LTS and run `npm install`.
-2. Authenticate: `npx wrangler login`.
-3. Create D1: `npx wrangler d1 create tourism-db`.
-4. Put the returned database ID in `wrangler.toml` (replace the placeholder).
-5. For a new empty database, run `npm run db:setup`.
-6. For an existing database created from the earlier schema, run `npm run db:migrate:auth`.
-7. Review `seed.sql` before running it. It contains illustrative destinations outside São Tomé and Príncipe and sample guide profiles; do not publish them as verified listings.
-8. Set the one-time administrator setup secret: `npx wrangler secret put ADMIN_SETUP_TOKEN`.
-9. Start locally with `npm run dev`; use a local secret for setup when testing.
-10. Deploy only after completing the security and production checklist.
+### Fresh D1 database
+
+The current `schema.sql` is the complete schema for a new database. It includes destinations, bookings, administrator authentication, accommodation listings and tourism providers. The current `seed.sql` adds researched destination records and unverified accommodation/provider candidates.
+
+1. Install dependencies: `npm install`.
+2. Authenticate Wrangler: `npx wrangler login`.
+3. Confirm that the D1 database `tourism-db` already exists and that its real ID is configured in `wrangler.toml`.
+4. For a confirmed empty database only, run `npm run db:bootstrap`. This runs the complete schema first and then imports the starter records.
+5. Verify the tables and starter record counts in D1 before proceeding.
+6. Set the one-time administrator setup secret: `npx wrangler secret put ADMIN_SETUP_TOKEN`.
+7. Deploy the Worker and create the first administrator using the instructions below.
+
+`npm run db:bootstrap` is intended only for a new/empty database. Do not use it to upgrade an existing database. For an existing earlier database, inspect its current schema and apply only the missing additive migrations in order; never rerun an `ALTER TABLE` migration that has already been applied.
+
+### Database commands
+
+- `npm run db:setup` — create tables/indexes from the complete schema.
+- `npm run db:seed` — add researched starter records; does not delete existing rows.
+- `npm run db:bootstrap` — run schema then seed; fresh/empty databases only.
+- `npm run db:migrate:auth` through `npm run db:migrate:providers` — targeted upgrades for the matching older schema only.
 
 ## First administrator
 
@@ -76,7 +86,7 @@ Administrator session required:
 
 This is a security foundation, not a complete production security audit. Add monitoring, backup/restore procedures, formal privacy and retention policies, payment-provider integration (if needed), and end-to-end tests before accepting real customer data or payments. The public and administrator interfaces are now wired to the API endpoints in this repository. They still require browser-based end-to-end testing against a configured local D1 database before production use.
 
-The database ID remains a placeholder. Never commit secrets or credentials.
+The D1 database ID is configured in `wrangler.toml`. Never commit secrets or credentials.
 
 ## Frontend pages
 
