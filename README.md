@@ -242,3 +242,16 @@ npm run db:migrate:accommodation-verification
 
 For a new database, the same operator-sourced updates are included at the end of
 `seed.sql`; do not run migration 0006 after seeding the fresh schema.
+
+
+## Sprint 2.0 — Tour operators, local guides and experience providers
+
+- Added a dedicated `tourism_providers` directory for tour operators, local guides, experience providers and community organisations.
+- Admin endpoints: `GET/POST /api/admin/providers` and `PATCH /api/admin/providers/:id`.
+- Public endpoint: `GET /api/providers` returns only records that are verified, published and have profile permission.
+- Public email, phone and WhatsApp are withheld unless explicit contact-sharing consent is recorded.
+- Publishing requires verification, profile permission, a confirmation date, a representative and a verification method. Directory research alone is not verification.
+- Existing `guides` records and APIs remain unchanged for backward compatibility; new onboarding uses the dedicated table.
+- Candidate organisations are imported as `pending_review`, without contact data or profile consent. Individual guide names and phone numbers are not imported from directories without direct permission.
+
+For an existing database with migration 0006 applied, run `npm run db:migrate:providers` once. For a new database, use updated `schema.sql` and `seed.sql`; do not run migration 0007 again. See `docs/provider-onboarding-register.md`.
