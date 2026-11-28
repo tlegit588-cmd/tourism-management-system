@@ -122,7 +122,7 @@ The first release focuses on São Tomé and Príncipe: destinations, attractions
 
 ## Sprint 1.6 — Tourism content and destination verification
 
-The starter catalogue now contains seven researched São Tomé Island destinations:
+The starter catalogue now contains 13 researched destination listings across both islands: seven São Tomé entries with mapped, source-checked coordinates, plus six Príncipe entries retained as unverified catalogue listings until exact site coordinates are confirmed:
 Lagoa Azul, Roça Monte Café, Bom Sucesso Botanical Garden, Obô Natural Park,
 Pico Cão Grande, São Nicolau Waterfall and Ilhéu das Rolas.
 
@@ -131,7 +131,9 @@ Pico Cão Grande, São Nicolau Waterfall and Ilhéu das Rolas.
   Responsável e Sustentável de São Tomé e Príncipe (PTRS), with the source URL
   stored in each record's internal `location_notes`.
 - `location_verified=1` means the published map point was checked against the
-  cited PTRS coordinate listing. It does not certify opening hours, road access,
+  cited PTRS coordinate listing. The six Príncipe entries have no coordinates and
+  remain `location_verified=0`; they will not appear as map markers until verified.
+  It does not certify opening hours, road access,
   safety conditions, facilities, operator quality or current availability.
 - Prices are set to zero as an undisclosed/unknown value; no ratings, trip durations,
   seasons or stock photos are fabricated. Confirm local access and conditions before
