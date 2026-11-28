@@ -35,18 +35,33 @@ The current curated seed intentionally does not add fictional guides, ratings, p
 prices, durations, or availability. Existing database records are not altered by changing
 this seed file; review and back up a live database before any separate cleanup.
 
-## Príncipe listings included without map coordinates
+## Sprint 1.7 — Príncipe coordinate verification and destination media
 
-The following six listings use descriptions from the official Príncipe tourism guide.
-They intentionally have null latitude/longitude and `location_verified=0`, so they appear
-in the destination catalogue but not on the public map until exact points are checked.
+All six Príncipe records now have a representative map point. The exact evidence and
+limitations are documented in each record's internal `location_notes`.
 
-- Roça Sundy — [official guide](https://turismo.gov.st/en/principe-island)
-- Praia Banana — [official guide](https://turismo.gov.st/en/principe-island)
-- Praia Grande — [official guide](https://turismo.gov.st/en/principe-island)
-- Pico Papagaio — [official guide](https://turismo.gov.st/en/principe-island)
-- Oquepipi Waterfall — [official guide](https://turismo.gov.st/en/principe-island)
-- Santo António — [official guide](https://turismo.gov.st/en/principe-island)
+| Destination | Latitude | Longitude | Evidence |
+|---|---:|---:|---|
+| Roça Sundy | 1.669514 | 7.383142 | Geotagged main-house point on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Ro%C3%A7a_Sundy); corroborating [geosite study](https://link.springer.com/article/10.1007/s12371-023-00887-w) |
+| Praia Banana | 1.690390 | 7.442010 | [OpenStreetMap beach feature](https://mapcarta.com/17168216), with nearby geotagged photo |
+| Praia Grande – Príncipe | 1.669710 | 7.447970 | [OpenStreetMap beach feature](https://mapcarta.com/17167890), cross-checked with official tourism location description |
+| Pico Papagaio | 1.610400 | 7.391800 | [OpenStreetMap peak node](https://mapcarta.com/N2509046780) |
+| Oquê Pipi Waterfall | 1.597778 | 7.413889 | Peer-reviewed study coordinates 1°35′52″N, 7°24′50″E |
+| Santo António – Príncipe | 1.638611 | 7.420556 | UK Government [Toponymic Factfile](https://assets.publishing.service.gov.uk/media/68aee1d3969253904d155896/Sao_Tome_and_Principe_Toponymic_Factfile.pdf) |
 
-UNESCO independently identifies Príncipe as a Biosphere Reserve designated in 2012:
-[UNESCO Man and the Biosphere Programme](https://www.unesco.org/en/mab/island-principe).
+Map points are representative geographic references, not survey-grade boundaries.
+The official Príncipe guide supports destination identity and context:
+https://turismo.gov.st/en/principe-island. The Natural Parks authority identifies
+Oquê Pipi and Pico Papagaio trails and requires accredited guides for park trails:
+https://parques.st/trilhas/.
+
+### Licensed destination photographs
+
+- Roça Sundy — Josep M. Gracia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [source](https://commons.wikimedia.org/wiki/File:SUN_-_Main_house_of_Roca_Sundy,_Principe,_Sao_Tome_and_Principe,_2021.jpg).
+- Praia Banana — Adelino Manuel Pinheiro Marques da Silva, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [source](https://commons.wikimedia.org/wiki/File:Praia_Banana_-_panoramio.jpg).
+- Pico Papagaio — David Stanley, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://commons.wikimedia.org/wiki/File:Pico_Papagaio_(20504263334).jpg). The image shows the peak behind Santo António.
+- Santo António — David Stanley, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://commons.wikimedia.org/wiki/File:Street_in_Santo_Antonio_-_Principe_2015.jpg).
+
+No photo is currently assigned to Praia Grande or Oquê Pipi because the sources
+reviewed did not provide a clearly reusable destination-specific image. Official
+tourism/park images were located, but their reuse terms were not explicit.
