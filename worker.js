@@ -60,13 +60,14 @@ function sessionCookie(value, maxAge = SESSION_TTL) {
 function sameOrigin(request) {
   const origin = request.headers.get("Origin");
   if (!origin) return true; // Non-browser clients may omit Origin; cookie policy still applies.
-  try { return new URL(origin).host === new URL(request.url).host; } catch { return false; }
+  try { return new URL(origin).origin === new URL(request.url).origin; } catch { return false; }
 }
 
 async function readJson(request) {
-  const length = Number(request.headers.get("Content-Length") || 0);
-  if (length > MAX_BODY_BYTES) throw new Error("Request body too large");
-  const body = await request.json();
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) throw new Error("Request body too large");
+  let body;
+  try { body = JSON.parse(raw); } catch { throw new SyntaxError("Malformed JSON"); }
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid JSON body");
   return body;
 }
@@ -121,7 +122,10 @@ export default {
           return json({ error: "Provide a valid email and a password between 12 and 256 characters" }, 400);
         }
         const hash = await passwordHash(password);
-        await env.DB.prepare("INSERT INTO admins (email,password_hash) VALUES (?,?)").bind(email, hash).run();
+        const created = await env.DB.prepare(
+          "INSERT INTO admins (email,password_hash) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM admins)"
+        ).bind(email, hash).run();
+        if (Number(created.meta?.changes || 0) !== 1) return json({ error: "Administrator is already configured" }, 409);
         return json({ ok: true, message: "Administrator created. Sign in at /api/admin/login." }, 201);
       }
 
