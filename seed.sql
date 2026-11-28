@@ -44,4 +44,34 @@ VALUES
 ('Ilhéu das Rolas','São Tomé and Príncipe','Island',0,NULL,NULL,NULL,
  'A small volcanic islet south of São Tomé, crossed by the Equator. The islet is associated with marine and coastal nature experiences; boat transfers and access should be confirmed locally.',
  NULL,-0.00494,6.52046,1,
- 'Coordinates: PTRS destination map, Ilhéu das Rolas (-0.00494, 6.52046): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-ilheu-rolas | Description: official tourism portal https://turismo.gov.st/en/pourquoi-sao-tome-et-principe/nature/island-paradise');
+ 'Coordinates: PTRS destination map, Ilhéu das Rolas (-0.00494, 6.52046): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-ilheu-rolas | Description: official tourism portal https://turismo.gov.st/en/pourquoi-sao-tome-et-principe/nature/island-paradise'),
+
+('Roça Sundy','São Tomé and Príncipe','Heritage',0,NULL,NULL,NULL,
+ 'A historic plantation on Príncipe associated with Arthur Eddington’s 1919 eclipse expedition, an important episode in the history of the experimental confirmation of Einstein’s theory of relativity.',
+ NULL,NULL,NULL,0,
+ 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+
+('Praia Banana','São Tomé and Príncipe','Beach',0,NULL,NULL,NULL,
+ 'One of Príncipe’s best-known beaches, noted by the national tourism portal for its curved shoreline and clear water. Confirm local access and conditions before visiting.',
+ NULL,NULL,NULL,0,
+ 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island and https://turismo.gov.st/en/organiser-mon-sejour/que-faire-sao-tome-e-principe/water-and-marine-activities | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+
+('Praia Grande – Príncipe','São Tomé and Príncipe','Beach',0,NULL,NULL,NULL,
+ 'A large, relatively secluded beach on Príncipe. The national tourism portal identifies it as an important sea-turtle nesting area; observe wildlife guidance and avoid disturbing nesting sites.',
+ NULL,NULL,NULL,0,
+ 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+
+('Pico Papagaio','São Tomé and Príncipe','Nature',0,NULL,NULL,NULL,
+ 'A forested peak in Príncipe’s Natural Park, described by the national tourism portal as approximately 700 metres high. A summit hike should be planned with local guidance and current access information.',
+ NULL,NULL,NULL,0,
+ 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+
+('Oquepipi Waterfall','São Tomé and Príncipe','Waterfall',0,NULL,NULL,NULL,
+ 'A waterfall in the Autonomous Region of Príncipe with a freshwater pool. Confirm access, water conditions and local guidance before visiting.',
+ NULL,NULL,NULL,0,
+ 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact site pin before publishing a map marker.'),
+
+('Santo António – Príncipe','São Tomé and Príncipe','Culture',0,NULL,NULL,NULL,
+ 'The principal town on Príncipe. The official tourism guide highlights the Government Palace, Praça Marcelo da Veiga and the town’s streets as points of cultural interest.',
+ NULL,NULL,NULL,0,
+ 'Description source: official Príncipe tourism guide https://turismo.gov.st/en/principe-island | No coordinate point added: verify an exact town-centre or attraction pin before publishing a map marker.');
