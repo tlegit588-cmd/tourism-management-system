@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d35">
+  <meta name="description" content="Discover the islands, nature, culture and experiences of Sao Tome and Principe.">
+  <title>Emerald of the Equator | Discover São Tomé & Príncipe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{color-scheme:light}
+    body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+    .hero{background:linear-gradient(90deg,rgba(5,31,27,.82),rgba(5,31,27,.18)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=85') center/cover}
+    .glass{background:rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800">
+  <header class="absolute z-10 w-full text-white">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
+      <a href="#" class="text-lg font-bold tracking-wide">EMERALD <span class="font-light">OF THE EQUATOR</span></a>
+      <div class="hidden items-center gap-7 text-sm md:flex">
+        <a href="#discover" class="hover:text-emerald-200">Discover</a>
+        <a href="#experiences" class="hover:text-emerald-200">Experiences</a>
+        <a href="#about" class="hover:text-emerald-200">About the islands</a>
+        <a href="#contact" class="rounded-full border border-white/70 px-5 py-2 hover:bg-white hover:text-emerald-950">Plan your visit</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero flex min-h-[690px] items-end text-white">
+      <div class="mx-auto w-full max-w-7xl px-5 pb-20 pt-36">
+        <p class="mb-5 text-xs font-semibold uppercase tracking-[.35em] text-emerald-200">Gulf of Guinea · Central Africa</p>
+        <h1 class="max-w-3xl text-5xl font-semibold leading-tight md:text-7xl">Find your own<br><span class="text-emerald-200">island rhythm.</span></h1>
+        <p class="mt-6 max-w-xl text-lg leading-8 text-white/85">Explore volcanic peaks, rainforest trails, quiet beaches and the warm culture of São Tomé and Príncipe.</p>
+        <a href="#discover" class="mt-9 inline-flex rounded-full bg-emerald-600 px-7 py-3 font-semibold text-white hover:bg-emerald-500">Explore destinations <span class="ml-3">↗</span></a>
+      </div>
+    </section>
+
+    <section id="discover" class="mx-auto max-w-7xl px-5 py-20">
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-5">
+        <div><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-700">The islands await</p><h2 class="mt-3 text-3xl font-semibold md:text-4xl">Discover São Tomé & Príncipe</h2></div>
+        <p class="max-w-lg text-slate-600">A small island nation with extraordinary biodiversity, rich heritage and unforgettable landscapes.</p>
+      </div>
+      <div id="destinations" class="grid gap-6 md:grid-cols-3">
+        <article class="overflow-hidden rounded-2xl bg-white shadow-sm"><img class="h-56 w-full object-cover" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=900&q=80" alt="Tropical ocean coastline"><div class="p-6"><p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Island life</p><h3 class="mt-2 text-xl font-semibold">São Tomé Island</h3><p class="mt-2 text-sm leading-6 text-slate-600">Beaches, cocoa heritage, coastal villages and routes into the island's green interior.</p></div></article>
+        <article class="overflow-hidden rounded-2xl bg-white shadow-sm"><img class="h-56 w-full object-cover" src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80" alt="Lush tropical rainforest"><div class="p-6"><p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Nature & wildlife</p><h3 class="mt-2 text-xl font-semibold">Príncipe Island</h3><p class="mt-2 text-sm leading-6 text-slate-600">Discover rainforest, rare wildlife, secluded shores and a UNESCO Biosphere Reserve.</p></div></article>
+        <article class="overflow-hidden rounded-2xl bg-white shadow-sm"><img class="h-56 w-full object-cover" src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80" alt="Mountain landscape"><div class="p-6"><p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Adventure</p><h3 class="mt-2 text-xl font-semibold">Volcanic landscapes</h3><p class="mt-2 text-sm leading-6 text-slate-600">Find dramatic peaks, waterfalls, forest paths and remarkable island viewpoints.</p></div></article>
+      </div>
+      <p id="api-status" class="mt-6 text-xs text-slate-500" aria-live="polite">Connecting to destination services…</p>
+    </section>
+
+    <section id="experiences" class="bg-emerald-950 py-20 text-white">
+      <div class="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-2 md:items-center">
+        <div><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-300">Travel with meaning</p><h2 class="mt-3 text-3xl font-semibold md:text-4xl">More than a destination.</h2><p class="mt-5 leading-8 text-emerald-50/75">Meet local guides, experience Creole culture, explore cacao traditions and support responsible travel that values island communities and nature.</p></div>
+        <div class="grid grid-cols-2 gap-4"><div class="glass rounded-2xl p-6"><div class="text-3xl">🌿</div><h3 class="mt-4 font-semibold">Nature</h3><p class="mt-2 text-sm text-emerald-50/70">Rainforest and biodiversity</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🏝️</div><h3 class="mt-4 font-semibold">Coastlines</h3><p class="mt-2 text-sm text-emerald-50/70">Beaches and marine life</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🍫</div><h3 class="mt-4 font-semibold">Heritage</h3><p class="mt-2 text-sm text-emerald-50/70">Cocoa and island history</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🤝</div><h3 class="mt-4 font-semibold">Community</h3><p class="mt-2 text-sm text-emerald-50/70">Local hosts and guides</p></div></div>
+      </div>
+    </section>
+
+    <section id="about" class="mx-auto max-w-7xl px-5 py-20">
+      <div class="max-w-3xl"><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-700">Emerald of the Equator</p><h2 class="mt-3 text-3xl font-semibold">A thoughtful way to explore the islands.</h2><p class="mt-5 leading-8 text-slate-600">This platform is being developed to connect travellers with destinations, experiences, accommodation providers and local tourism professionals across São Tomé and Príncipe.</p></div>
+    </section>
+
+    <section id="contact" class="bg-stone-100 py-16">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5"><div><h2 class="text-2xl font-semibold">Start planning your island journey</h2><p class="mt-2 text-slate-600">Destination discovery and booking services are being prepared.</p></div><a href="mailto:hello@emerald-equator.example" class="rounded-full bg-emerald-800 px-6 py-3 font-semibold text-white">Contact the team</a></div>
+    </section>
+  </main>
+  <footer class="bg-slate-950 px-5 py-8 text-center text-sm text-slate-400">© <span id="year"></span> Emerald of the Equator. Explore responsibly.</footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    fetch('/api/health').then(r => r.ok ? r.json() : Promise.reject()).then(() => {
+      document.getElementById('api-status').textContent = 'Destination services are connected.';
+    }).catch(() => {
+      document.getElementById('api-status').textContent = 'Destination services are being configured.';
+    });
+  </script>
+</body>
+</html>
