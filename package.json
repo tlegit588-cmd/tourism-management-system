@@ -15,7 +15,8 @@
     "db:migrate:media": "wrangler d1 execute tourism-db --file=migrations/0004_destination_media.sql --remote",
     "db:migrate:accommodations": "wrangler d1 execute tourism-db --file=migrations/0005_accommodations.sql --remote",
     "db:migrate:accommodation-verification": "wrangler d1 execute tourism-db --file=migrations/0006_accommodation_verification_enrichment.sql --remote",
-    "db:migrate:providers": "wrangler d1 execute tourism-db --file=migrations/0007_tourism_providers.sql --remote"
+    "db:migrate:providers": "wrangler d1 execute tourism-db --file=migrations/0007_tourism_providers.sql --remote",
+    "db:bootstrap": "npm run db:setup && npm run db:seed"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
