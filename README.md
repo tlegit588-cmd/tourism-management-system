@@ -85,6 +85,15 @@ The database ID remains a placeholder. Never commit secrets or credentials.
 - The public catalogue filters destination and tour listings to São Tomé and Príncipe. Seed records are illustrative; verify every listing and operator before publication.
 - Booking enquiries are pending requests only; the current interface does not collect payment or guarantee availability.
 
+## Sprint 1.4 frontend improvements
+
+- Added destination search and destination-category filtering.
+- Added tour search, category filtering and price/name sorting.
+- Added destination and tour detail dialogs, including itinerary display when available.
+- Added a dedicated booking-enquiry confirmation dialog with a reference code and a clear pending-confirmation notice.
+- Kept the public catalogue restricted to São Tomé and Príncipe.
+- Map exploration is intentionally deferred: the current destination schema has no latitude/longitude fields, and map pins must use verified coordinates rather than guessed locations.
+
 ## Project direction
 
 The first release focuses on São Tomé and Príncipe: destinations, attractions, accommodation, tour operators, guides, booking enquiries and an administrator workspace. International expansion can follow after the local platform is stable.
