@@ -1,24 +1,47 @@
--- DEMO DATA ONLY. Review and replace before any production seeding.
-INSERT INTO destinations (name,country,category,price,rating,duration,best_season,description,image) VALUES
-('Sao Tome','Sao Tome and Principe','Beach',899,4.8,'5 Days','Dec-Mar','Volcanic island, cocoa plantations and pristine beaches.','https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800'),
-('Principe','Sao Tome and Principe','Wildlife',1099,4.9,'6 Days','Jun-Sep','UNESCO Biosphere Reserve, jungle trails and turtle beaches.','https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=800'),
-('Lagos','Nigeria','City',499,4.6,'3 Days','Nov-Feb','Lekki, Nike Art Gallery, nightlife and Atlantic beaches.','https://images.unsplash.com/photo-1577948000111-9c970dfe3743?w=800'),
-('Abuja','Nigeria','Culture',399,4.5,'3 Days','Nov-Mar','Aso Rock, Millennium Park and modern Nigerian capital life.','https://images.unsplash.com/photo-1618828665011-0abd973f7bb8?w=800'),
-('Calabar','Nigeria','Culture',449,4.7,'4 Days','Dec','Carnival capital, Drill Ranch, Kwa Falls and Tinapa.','https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800'),
-('Obudu','Nigeria','Adventure',599,4.8,'4 Days','Nov-Feb','Mountain ranch, cable car and cloud-level views.','https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800'),
-('Zanzibar','Tanzania','Beach',1299,4.9,'7 Days','Jun-Oct','Stone Town, spice farms and turquoise Indian Ocean.','https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?w=800'),
-('Accra','Ghana','Culture',549,4.6,'4 Days','Nov-Mar','Osu Castle, Labadi Beach and vibrant Makola Market.','https://images.unsplash.com/photo-1577948000111-9c970dfe3743?w=800'),
-('Cape Town','South Africa','Adventure',1399,4.9,'7 Days','Nov-Mar','Table Mountain, Robben Island and Cape Winelands.','https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=800'),
-('Marrakech','Morocco','Culture',999,4.7,'5 Days','Mar-May','Jemaa el-Fnaa, souks, Atlas Mountains day trip.','https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=800');
-INSERT INTO packages (title,destination,category,price,duration,max_group,seats_left,rating,image,description,itinerary,inclusions,exclusions) VALUES
-('Sao Tome Island Escape','Sao Tome','Beach',899,'5 Days',20,14,4.8,'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800','Beaches, cocoa tour and Pico Sao Tome viewpoint.','[{"day":1,"title":"Arrival & Praia Lagarto","desc":"Airport pickup, welcome dinner"},{"day":2,"title":"Cocoa Plantation Tour","desc":"Roça tour and chocolate tasting"},{"day":3,"title":"Beach Day - Praia Jalé","desc":"Turtle beach, snorkelling"},{"day":4,"title":"Pico & Waterfalls","desc":"Hiking and São Nicolau waterfall"},{"day":5,"title":"Departure","desc":"Market visit and transfer"}]','["Airport transfer","4 nights hotel","Daily breakfast","Guided tours","Boat trip"]','["Flights","Visa","Travel insurance"]'),
-('Principe Biosphere Adventure','Principe','Wildlife',1099,'6 Days',12,8,4.9,'https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=800','Jungle, turtles and Papagaio Peak.','[{"day":1,"title":"Arrival","desc":"Ferry/flight and lodge check-in"},{"day":2,"title":"Jungle Trek","desc":"Papagaio Peak trail"},{"day":3,"title":"Turtle Watching","desc":"Praia Grande night patrol"}]','["All transfers","Lodge","Guide","Park fees"]','["Flights"]'),
-('Lagos City & Beach Weekend','Lagos','City',499,'3 Days',25,18,4.6,'https://images.unsplash.com/photo-1577948000111-9c970dfe3743?w=800','Lekki, art, food and beach clubs.','[{"day":1,"title":"Lekki & Art","desc":"Nike Art Gallery, Lekki Conservation Centre"},{"day":2,"title":"Beach Day","desc":"Landmark Beach, food tour"},{"day":3,"title":"Markets & Departure","desc":"Balogun Market, airport transfer"}]','["Hotel","Transport","Guide","Breakfast"]','["Flights","Personal shopping"]'),
-('Obudu Mountain Ranch','Obudu','Adventure',599,'4 Days',16,10,4.8,'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800','Cable car, ranch and mountain hikes.','[{"day":1,"title":"Travel to Obudu","desc":"Transfer and ranch check-in"},{"day":2,"title":"Cable Car & Hike","desc":"Cable car, Becheve Nature Reserve"}]','["Transport","Ranch stay","Cable car ticket","Guide"]','["Flights"]');
-INSERT INTO guides (name,specialty,languages,experience,rating,tours_completed,status,phone,email,photo) VALUES
-('Adaeze Okafor','Culture','English, Igbo',6,4.9,84,'Available','','','https://i.pravatar.cc/150?img=47'),
-('Chidi Eze','Adventure','English, Hausa',8,4.8,112,'Available','','','https://i.pravatar.cc/150?img=12'),
-('Maria dos Santos','Beach','Portuguese, English',5,4.9,67,'Available','','','https://i.pravatar.cc/150?img=32'),
-('Kwame Mensah','Wildlife','English, Twi',7,4.7,95,'On Tour','','','https://i.pravatar.cc/150?img=53'),
-('Fatima Diallo','Culture','French, English, Arabic',9,4.9,130,'Available','','','https://i.pravatar.cc/150?img=44'),
-('Tunde Bakare','City','English, Yoruba',4,4.6,48,'Available','','','https://i.pravatar.cc/150?img=68');
+-- Emerald of the Equator — curated São Tomé and Príncipe destination starter catalogue
+-- Research reviewed 2026-11-28.
+-- Each location_verified=1 entry has coordinates published by PTRS (Plataforma de Turismo
+-- Responsável e Sustentável de São Tomé e Príncipe). Descriptions are based on the
+-- official national tourism portal. Source URLs are retained in location_notes.
+-- No operator ratings, prices, schedules, or availability are invented.
+-- This file seeds destinations only. Add real packages and guide profiles only after
+-- verifying the operator, terms, pricing, and consent. Running this file adds rows;
+-- it does not delete or overwrite existing records.
+
+INSERT INTO destinations
+(name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified,location_notes)
+VALUES
+('Lagoa Azul','São Tomé and Príncipe','Beach',0,NULL,NULL,NULL,
+ 'A sheltered bay on the northwest coast of São Tomé, near the Lagoa Azul lighthouse. The national tourism portal describes its clear turquoise water as suitable for swimming and snorkelling.',
+ NULL,0.40710,6.61023,1,
+ 'Coordinates: PTRS destination map, Lagoa Azul (0.40710, 6.61023): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-lagoa-azul | Description: official tourism portal https://turismo.gov.st/en'),
+
+('Roça Monte Café – Coffee Museum','São Tomé and Príncipe','Heritage',0,NULL,NULL,NULL,
+ 'A historic coffee plantation in the mountains of Mé-Zóchi. The site includes a coffee museum and offers insight into the island’s coffee-growing heritage.',
+ NULL,0.29975,6.64027,1,
+ 'Coordinates: PTRS destination map, Roça Monte Café (0.29975, 6.64027): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-roca-monte-cafe | Description: official tourism portal https://turismo.gov.st/en/downtown-sao-tome'),
+
+('Bom Sucesso Botanical Garden','São Tomé and Príncipe','Nature',0,NULL,NULL,NULL,
+ 'A botanical garden in the mountains of central São Tomé and an access point to Obô Natural Park. The garden supports education, conservation and botanical research.',
+ NULL,0.28905,6.61216,1,
+ 'Coordinates: PTRS destination map, Jardim Botânico de Bom Sucesso (0.28905, 6.61216): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-jardim-botanico | Description: official tourism portal https://turismo.gov.st/en/downtown-sao-tome'),
+
+('Obô Natural Park – São Tomé','São Tomé and Príncipe','Nature',0,NULL,NULL,NULL,
+ 'A protected forest landscape covering much of central and southern São Tomé, known for tropical forest, endemic species and nature trails. Visitors should arrange appropriate local guidance before entering remote areas.',
+ NULL,0.20812,6.54787,1,
+ 'Coordinates: PTRS destination map, Parque Natural Obô de São Tomé (0.20812, 6.54787): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-parque-obo | Description: official tourism portal https://turismo.gov.st/en/downtown-sao-tome'),
+
+('Pico Cão Grande','São Tomé and Príncipe','Nature',0,NULL,NULL,NULL,
+ 'An iconic needle-shaped volcanic formation in southern São Tomé, within Obô Natural Park. The summit is reported at 663 metres; this listing is for the landmark viewpoint/area, not a claim that climbing access is available.',
+ NULL,0.11819,6.56636,1,
+ 'Coordinates: PTRS destination map, Pico Cão Grande (0.11819, 6.56636): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-pico-cao-grande | Description and elevation: official tourism portal https://turismo.gov.st/en'),
+
+('São Nicolau Waterfall','São Tomé and Príncipe','Waterfall',0,NULL,NULL,NULL,
+ 'A well-known waterfall in the Mé-Zóchi highlands, reached beyond the Saudade plantation area and surrounded by lush vegetation. Water flow and access conditions may vary.',
+ NULL,0.28607,6.62528,1,
+ 'Coordinates: PTRS destination map, Cascata de São Nicolau (0.28607, 6.62528): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-cascata-sao-nicolau | Description: official tourism portal https://turismo.gov.st/en/organiser-mon-sejour/que-faire-sao-tome-e-principe/nature-and-adventure-activities'),
+
+('Ilhéu das Rolas','São Tomé and Príncipe','Island',0,NULL,NULL,NULL,
+ 'A small volcanic islet south of São Tomé, crossed by the Equator. The islet is associated with marine and coastal nature experiences; boat transfers and access should be confirmed locally.',
+ NULL,-0.00494,6.52046,1,
+ 'Coordinates: PTRS destination map, Ilhéu das Rolas (-0.00494, 6.52046): https://ptrs-st.org/guia-sao-tome-e-principe/?ponto=mapa-poi-ilheu-rolas | Description: official tourism portal https://turismo.gov.st/en/pourquoi-sao-tome-et-principe/nature/island-paradise');
