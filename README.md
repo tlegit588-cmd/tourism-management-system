@@ -122,19 +122,19 @@ The first release focuses on São Tomé and Príncipe: destinations, attractions
 
 ## Sprint 1.6 — Tourism content and destination verification
 
-The starter catalogue now contains 13 researched destination listings across both islands: seven São Tomé entries with mapped, source-checked coordinates, plus six Príncipe entries retained as unverified catalogue listings until exact site coordinates are confirmed:
+The starter catalogue contains 13 researched destination listings across both islands. Sprint 1.7 added checked map points for all six Príncipe entries:
 Lagoa Azul, Roça Monte Café, Bom Sucesso Botanical Garden, Obô Natural Park,
 Pico Cão Grande, São Nicolau Waterfall, Ilhéu das Rolas, Roça Sundy, Praia Banana,
 Praia Grande, Pico Papagaio, Oquepipi Waterfall and Santo António.
 
 - Descriptions are based on the national tourism portal (turismo.gov.st).
-- Coordinates are taken from the destination entries on the Plataforma de Turismo
-  Responsável e Sustentável de São Tomé e Príncipe (PTRS), with the source URL
-  stored in each record's internal `location_notes`.
-- `location_verified=1` means the published map point was checked against the
-  cited PTRS coordinate listing. The six Príncipe entries have no coordinates and
-  remain `location_verified=0`; they will not appear as map markers until verified.
-  It does not certify opening hours, road access,
+- São Tomé coordinate sources are recorded in each record's internal `location_notes`
+  and include PTRS point records. Príncipe coordinate sources include geotagged
+  Wikimedia Commons records, OpenStreetMap features surfaced by Mapcarta, a
+  peer-reviewed geosite study, and the UK Government toponymic factfile.
+- `location_verified=1` means the map point was checked against the cited
+  geographic source. Some pins are feature points or representative town/landmark
+  points, not surveyed boundaries. This flag does not certify opening hours, access,
   safety conditions, facilities, operator quality or current availability.
 - Prices are set to zero as an undisclosed/unknown value; no ratings, trip durations,
   seasons or stock photos are fabricated. Confirm local access and conditions before
@@ -151,3 +151,37 @@ Research sources:
 - Official Príncipe destination guide: https://turismo.gov.st/en/principe-island
 - UNESCO — Príncipe Biosphere Reserve: https://www.unesco.org/en/mab/island-principe
 - PTRS destination map: https://ptrs-st.org/guia-sao-tome-e-principe/
+
+## Sprint 1.7 — Príncipe coordinates and destination media
+
+- Added coordinate references for Roça Sundy, Praia Banana, Praia Grande,
+  Pico Papagaio, Oquê Pipi Waterfall and Santo António.
+- Geographic source and point limitations are stored in each destination's
+  internal `location_notes`. Praia Grande uses an OpenStreetMap feature point;
+  Oquê Pipi uses coordinates published in a peer-reviewed geosite study;
+  Santo António uses the UK Government toponymic factfile.
+- Added image attribution metadata: `image_credit`, `image_license`,
+  `image_source_url` and `image_license_url`. Public cards and detail dialogs
+  display the photographer/source and licence links.
+- Four Príncipe listings have images with explicit Creative Commons licences:
+  Roça Sundy (CC BY-SA 4.0), Praia Banana (CC BY-SA 3.0), Pico Papagaio
+  (CC BY 2.0) and Santo António (CC BY 2.0).
+- Praia Grande and Oquê Pipi remain image-free until a destination-specific
+  photograph with confirmed reuse rights is available. Official tourism/park
+  photographs were located but no clear reuse licence was found in the reviewed
+  source pages, so they were not copied into the catalogue.
+- Admins can enter an image URL, creator credit, licence name, source page and
+  licence URL. The Worker accepts only HTTP/HTTPS image and attribution URLs.
+
+### Database update
+
+For an existing database created before Sprint 1.7, apply the additive migration once:
+
+```bash
+npm run db:migrate:media
+```
+
+For a brand-new database, `schema.sql` already contains the media columns and
+`seed.sql` includes the updated destination data; do not run migration 0004.
+The seed file only inserts records and applies destination updates; it does not
+delete existing records. Back up and review existing D1 data before seeding.
