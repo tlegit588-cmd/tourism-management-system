@@ -1,6 +1,6 @@
 # Emerald of the Equator
 
-Tourism discovery and management platform focused on Sao Tome and Principe.
+Tourism discovery and management platform focused on São Tomé and Príncipe.
 
 ## Stack
 
@@ -13,40 +13,69 @@ Tourism discovery and management platform focused on Sao Tome and Principe.
 
 - `public/` — browser application
 - `worker.js` — API and static asset entry point
-- `schema.sql` — D1 database schema
-- `seed.sql` — starter/demo records
-- `wrangler.toml` — Cloudflare Worker, assets and D1 configuration
+- `schema.sql` — complete D1 schema for a new database
+- `migrations/0002_admin_auth.sql` — authentication tables for an existing database
+- `seed.sql` — starter/demo records; review before using
+- `wrangler.toml` — Worker, assets and D1 configuration
 
 ## Setup
 
-1. Install Node.js (LTS).
-2. Run `npm install`.
-3. Authenticate with `npx wrangler login`.
-4. Create the D1 database: `npx wrangler d1 create tourism-db`.
-5. Copy the returned database ID into `wrangler.toml`, replacing the placeholder.
-6. Apply the schema: `npm run db:setup`.
-7. Review `seed.sql` before running it. It currently contains sample destinations outside Sao Tome and Principe and illustrative guide records. Do not use those records as verified production listings.
-8. Start locally with `npm run dev`.
-9. Deploy with `npm run deploy` only after the security and production-readiness checklist below is complete.
+1. Install Node.js LTS and run `npm install`.
+2. Authenticate: `npx wrangler login`.
+3. Create D1: `npx wrangler d1 create tourism-db`.
+4. Put the returned database ID in `wrangler.toml` (replace the placeholder).
+5. For a new empty database, run `npm run db:setup`.
+6. For an existing database created from the earlier schema, run `npm run db:migrate:auth`.
+7. Review `seed.sql` before running it. It contains illustrative destinations outside São Tomé and Príncipe and sample guide profiles; do not publish them as verified listings.
+8. Set the one-time administrator setup secret: `npx wrangler secret put ADMIN_SETUP_TOKEN`.
+9. Start locally with `npm run dev`; use a local secret for setup when testing.
+10. Deploy only after completing the security and production checklist.
 
-## API currently scaffolded
+## First administrator
 
+After deploying the Worker and applying the schema/migration, create a long random setup token and save it as the Worker secret `ADMIN_SETUP_TOKEN`. Send one request to `POST /api/admin/setup` with JSON `{"email":"your-admin-email","password":"a-unique-password-at-least-12-characters"}` and header `x-admin-setup-token: YOUR_SETUP_TOKEN`. The endpoint works only while no administrator exists. Store the setup token safely; remove or rotate the secret after the first administrator is created.
+
+Sign in with `POST /api/admin/login` and JSON `{"email":"...","password":"..."}`. The Worker sets an HttpOnly, Secure, SameSite=Strict session cookie. Check the session with `GET /api/admin/me` and end it with `POST /api/admin/logout`.
+
+## API access
+
+Public:
 - GET `/api/health`
 - GET `/api/destinations`
 - GET `/api/packages`
-- GET/POST `/api/bookings`
+- GET `/api/guides` (public profile fields only)
+- POST `/api/bookings` (creates a pending booking request)
+
+Administrator session required:
+- GET `/api/admin/me`
+- POST `/api/admin/logout`
+- GET `/api/bookings`
 - PATCH `/api/bookings/:id`
-- GET/POST `/api/guides`
+- POST `/api/guides`
 - GET `/api/customers`
 - GET `/api/reports`
 - POST/DELETE `/api/admin/tours`
 
-## Production-readiness warning
+## Security implemented in this sprint
 
-This repository begins from an uploaded prototype. The current API does not yet enforce administrator authentication/authorization, exposes customer and booking data through public read endpoints, and uses permissive CORS. Booking cancellation and seat allocation also need transactional and validation improvements. Do not deploy this API for public production use until these issues are fixed and tested.
+- Passwords hashed with PBKDF2-SHA-256 and per-password random salts.
+- Opaque random session tokens; only SHA-256 token hashes are stored in D1.
+- HttpOnly, Secure, SameSite=Strict session cookie.
+- One-time, secret-gated first administrator setup.
+- Login attempt throttling by Cloudflare client IP.
+- Admin-only access to bookings, customer records, reports, guide creation and tour management.
+- Public guide endpoint excludes email and phone.
+- Same-origin checks for state-changing browser requests; no wildcard CORS.
+- Input validation, bounded request body size and generic server errors.
+- Booking seat decrement and booking/customer writes executed in one D1 batch; cancellation restores seats only once.
+- Tours with booking history cannot be deleted.
 
-The D1 database ID is intentionally left as a placeholder. Never commit secrets or credentials.
+## Important remaining work
+
+This is a security foundation, not a complete production security audit. Add monitoring, backup/restore procedures, formal privacy and retention policies, payment-provider integration (if needed), and end-to-end tests before accepting real customer data or payments. The frontend admin screens also need to be connected to the login/session endpoints.
+
+The database ID remains a placeholder. Never commit secrets or credentials.
 
 ## Project direction
 
-The first release focuses on Sao Tome and Principe: destinations, attractions, accommodation, tour operators, guides, booking enquiries and an administrator workspace. International expansion can follow after the local platform is stable.
+The first release focuses on São Tomé and Príncipe: destinations, attractions, accommodation, tour operators, guides, booking enquiries and an administrator workspace. International expansion can follow after the local platform is stable.
