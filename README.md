@@ -36,6 +36,28 @@ The current `schema.sql` is the complete schema for a new database. It includes 
 
 `npm run db:bootstrap` is intended only for a new/empty database. Do not use it to upgrade an existing database. For an existing earlier database, inspect its current schema and apply only the missing additive migrations in order; never rerun an `ALTER TABLE` migration that has already been applied.
 
+### Initialize D1 from the Cloudflare Dashboard (no local terminal)
+
+For this repository's fresh/empty `tourism-db`, you can initialize the database directly in the Cloudflare dashboard:
+
+1. Open **Workers & Pages → D1 SQL Database → tourism-db → Console**.
+2. Open [`bootstrap.sql`](https://github.com/tlegit588-cmd/tourism-management-system/blob/main/bootstrap.sql) in GitHub and switch to the **Raw** view.
+3. Copy the complete SQL file, paste it into the D1 Console, and select **Execute**.
+4. Wait for execution to finish, then run the verification query below.
+
+Run this only once against the confirmed empty database. The script creates the complete schema and imports the starter catalogue; it does not publish accommodation or provider candidates. Do not run the separate migrations after this fresh bootstrap.
+
+Verify the imported tables and counts in the D1 Console:
+
+```sql
+SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;
+SELECT 'destinations' AS table_name, COUNT(*) AS total FROM destinations
+UNION ALL SELECT 'accommodations', COUNT(*) FROM accommodations
+UNION ALL SELECT 'tourism_providers', COUNT(*) FROM tourism_providers;
+```
+
+Expected starter counts: 13 destinations, 22 accommodation candidates and 14 tourism-provider candidates. All accommodation and provider candidates remain pending review and unpublished.
+
 ### Database commands
 
 - `npm run db:setup` — create tables/indexes from the complete schema.
