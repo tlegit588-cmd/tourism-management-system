@@ -5,6 +5,8 @@
 <meta name="description" content="Discover the islands, nature, culture and experiences of São Tomé and Príncipe.">
 <title>Emerald of the Equator | Discover São Tomé & Príncipe</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <style>
 :root{color-scheme:light}body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}.hero{background:linear-gradient(90deg,rgba(5,31,27,.84),rgba(5,31,27,.18)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=85') center/cover}.glass{background:rgba(255,255,255,.12);backdrop-filter:blur(12px)}.line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
@@ -23,7 +25,8 @@
 <a href="#discover" class="mt-9 inline-flex rounded-full bg-emerald-600 px-7 py-3 font-semibold text-white hover:bg-emerald-500">Explore destinations <span class="ml-3">↗</span></a>
 </div></section>
 <section id="discover" class="mx-auto max-w-7xl px-5 py-20"><div class="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-700">The islands await</p><h2 class="mt-3 text-3xl font-semibold md:text-4xl">Discover the islands</h2></div><p class="max-w-lg text-slate-600">A small island nation with extraordinary biodiversity, rich heritage and unforgettable landscapes.</p></div>
-<div class="mb-6 grid gap-3 sm:grid-cols-2"><label class="grid gap-1 text-sm font-medium">Search destinations<input id="destinationSearch" type="search" placeholder="Search by island, place or keyword" class="rounded-xl border border-slate-300 bg-white px-4 py-3"></label><label class="grid gap-1 text-sm font-medium">Destination type<select id="destinationCategory" class="rounded-xl border border-slate-300 bg-white px-4 py-3"><option value="">All destination types</option></select></label></div><div id="destinations" class="grid gap-6 md:grid-cols-3"><p class="text-sm text-slate-500">Loading destinations…</p></div><p id="destinationStatus" class="mt-5 text-xs text-slate-500" aria-live="polite"></p></section>
+<div class="mb-6 grid gap-3 sm:grid-cols-2"><label class="grid gap-1 text-sm font-medium">Search destinations<input id="destinationSearch" type="search" placeholder="Search by island, place or keyword" class="rounded-xl border border-slate-300 bg-white px-4 py-3"></label><label class="grid gap-1 text-sm font-medium">Destination type<select id="destinationCategory" class="rounded-xl border border-slate-300 bg-white px-4 py-3"><option value="">All destination types</option></select></label></div><div id="destinations" class="grid gap-6 md:grid-cols-3"><p class="text-sm text-slate-500">Loading destinations…</p></div><p id="destinationStatus" class="mt-5 text-xs text-slate-500" aria-live="polite"></p>
+<div class="mt-12"><div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-700">Explore geographically</p><h3 class="mt-2 text-2xl font-semibold">Destination map</h3><p class="mt-2 text-sm text-slate-600">Map markers appear only for destinations with verified coordinates.</p></div><span id="mapStatus" class="text-xs text-slate-500" aria-live="polite">Preparing map…</span></div><div id="destinationMap" class="h-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-emerald-50 shadow-sm"></div><p class="mt-2 text-xs text-slate-500">© OpenStreetMap contributors · MapLibre GL JS. Map tiles are provided by OpenStreetMap.</p></div></section>
 <section id="experiences" class="bg-emerald-950 py-20 text-white"><div class="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-2 md:items-center">
 <div><p class="text-xs font-bold uppercase tracking-[.25em] text-emerald-300">Travel with meaning</p><h2 class="mt-3 text-3xl font-semibold md:text-4xl">More than a destination.</h2><p class="mt-5 leading-8 text-emerald-50/75">Meet local guides, experience Creole culture, explore cacao traditions and support responsible travel that values island communities and nature.</p></div>
 <div class="grid grid-cols-2 gap-4"><div class="glass rounded-2xl p-6"><div class="text-3xl">🌿</div><h3 class="mt-4 font-semibold">Nature</h3><p class="mt-2 text-sm text-emerald-50/70">Rainforest and biodiversity</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🏝️</div><h3 class="mt-4 font-semibold">Coastlines</h3><p class="mt-2 text-sm text-emerald-50/70">Beaches and marine life</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🍫</div><h3 class="mt-4 font-semibold">Heritage</h3><p class="mt-2 text-sm text-emerald-50/70">Cocoa and island history</p></div><div class="glass rounded-2xl p-6"><div class="text-3xl">🤝</div><h3 class="mt-4 font-semibold">Community</h3><p class="mt-2 text-sm text-emerald-50/70">Local hosts and guides</p></div></div></div></section>
@@ -46,7 +49,26 @@ const money=v=>new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',
 $('#year').textContent=new Date().getFullYear();
 $('#menuButton').addEventListener('click',()=>$('#navLinks').classList.toggle('hidden'));
 const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());$('#travelDate').min=today.toISOString().slice(0,10);
-let packages=[],destinations=[];
+let packages=[],destinations=[],destinationMap=null;
+function initDestinationMap(){
+ const status=$('#mapStatus');
+ if(!window.maplibregl){status.textContent='Map library could not load.';return;}
+ const verified=destinations.filter(d=>Number(d.location_verified)===1&&Number.isFinite(Number(d.latitude))&&Number.isFinite(Number(d.longitude)));
+ destinationMap=new maplibregl.Map({container:'destinationMap',style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'osm',type:'raster',source:'osm'}]},center:[6.6,0.3],zoom:6.5});
+ destinationMap.addControl(new maplibregl.NavigationControl(),'top-right');
+ destinationMap.on('load',()=>{
+  if(!verified.length){status.textContent='No verified destination coordinates yet. Add and verify locations in the administrator dashboard.';return;}
+  const bounds=new maplibregl.LngLatBounds();
+  verified.forEach(d=>{
+   const lng=Number(d.longitude),lat=Number(d.latitude);bounds.extend([lng,lat]);
+   const popup=new maplibregl.Popup({offset:24}).setHTML('<div style="min-width:160px"><strong>'+esc(d.name)+'</strong><p style="margin:5px 0 0;font-size:12px">'+esc(d.category||'Destination')+'</p></div>');
+   new maplibregl.Marker({color:'#047857'}).setLngLat([lng,lat]).setPopup(popup).addTo(destinationMap);
+  });
+  if(verified.length===1)destinationMap.setCenter([Number(verified[0].longitude),Number(verified[0].latitude)]),destinationMap.setZoom(10);
+  else destinationMap.fitBounds(bounds,{padding:60,maxZoom:11});
+  status.textContent=verified.length+' verified destination marker(s)';
+ });
+}
 function showDetails(title,description,image,meta,extra=''){
  $('#detailContent').innerHTML=(image?'<img class="mb-5 h-56 w-full rounded-xl object-cover" src="'+esc(image)+'" alt="'+esc(title)+'">':'')+'<p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">'+esc(meta)+'</p><h2 class="mt-2 text-2xl font-semibold">'+esc(title)+'</h2><p class="mt-4 whitespace-pre-line leading-7 text-slate-600">'+esc(description||'Further details will be provided by the local operator.')+'</p>'+extra;
  $('#detailDialog').showModal();
@@ -82,7 +104,7 @@ async function loadPublicData(){
   const isIslandCountry=v=>/sao\s*tome|são\s*tomé|principe|príncipe/i.test(String(v||''));
   const destinations=allDestinations.filter(d=>isIslandCountry(d.country));packages=allPackages.filter(p=>isIslandCountry(p.destination));
   $('#destinationCategory').innerHTML='<option value="">All destination types</option>'+[...new Set(destinations.map(d=>d.category).filter(Boolean))].sort().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');renderDestinations();
-  $('#destinationStatus').textContent=destinations.length+' destination listing(s) loaded. Listings are subject to verification.';
+  $('#destinationStatus').textContent=destinations.length+' destination listing(s) loaded. Listings are subject to verification.';initDestinationMap();
   $('#packageCategory').innerHTML='<option value="">All experience types</option>'+[...new Set(packages.map(p=>p.category).filter(Boolean))].sort().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');renderPackages();
   $('#packageSelect').innerHTML='<option value="">Choose an experience</option>'+packages.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' — '+money(p.price)+'</option>').join('');
  }catch(e){$('#destinationStatus').textContent='Live listings could not be loaded. Please try again later.';$('#destinations').innerHTML='<p class="text-slate-500">Destination services are temporarily unavailable.</p>';$('#packagesGrid').innerHTML='<p class="text-slate-500">Tour listings are temporarily unavailable.</p>';}
