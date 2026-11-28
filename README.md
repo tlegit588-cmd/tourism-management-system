@@ -11,7 +11,9 @@ Tourism discovery and management platform focused on São Tomé and Príncipe.
 
 ## Repository layout
 
-- `public/` — browser application
+- `public/index.html` — public destination discovery, tour catalogue and booking enquiry interface
+- `public/admin.html` — authenticated administrator workspace
+- `public/` — static browser assets
 - `worker.js` — API and static asset entry point
 - `schema.sql` — complete D1 schema for a new database
 - `migrations/0002_admin_auth.sql` — authentication tables for an existing database
@@ -72,10 +74,10 @@ Administrator session required:
 
 ## Important remaining work
 
-This is a security foundation, not a complete production security audit. Add monitoring, backup/restore procedures, formal privacy and retention policies, payment-provider integration (if needed), and end-to-end tests before accepting real customer data or payments. The frontend admin screens also need to be connected to the login/session endpoints.
+This is a security foundation, not a complete production security audit. Add monitoring, backup/restore procedures, formal privacy and retention policies, payment-provider integration (if needed), and end-to-end tests before accepting real customer data or payments. The public and administrator interfaces are now wired to the API endpoints in this repository. They still require browser-based end-to-end testing against a configured local D1 database before production use.
 
 The database ID remains a placeholder. Never commit secrets or credentials.
 
-## Project direction
+## Frontend pages\n\n- Public website: `/`\n- Administrator workspace: `/admin.html`\n- The public catalogue filters destination and tour listings to São Tomé and Príncipe. Seed records are illustrative; verify every listing and operator before publication.\n- Booking enquiries are pending requests only; the current interface does not collect payment or guarantee availability.\n\n## Project direction
 
 The first release focuses on São Tomé and Príncipe: destinations, attractions, accommodation, tour operators, guides, booking enquiries and an administrator workspace. International expansion can follow after the local platform is stable.
