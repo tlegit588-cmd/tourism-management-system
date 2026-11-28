@@ -4,9 +4,10 @@
 -- Responsável e Sustentável de São Tomé e Príncipe). Descriptions are based on the
 -- official national tourism portal. Source URLs are retained in location_notes.
 -- No operator ratings, prices, schedules, or availability are invented.
--- This file seeds destinations only. Add real packages and guide profiles only after
--- verifying the operator, terms, pricing, and consent. Running this file adds rows;
--- it does not delete or overwrite existing records.
+-- This file seeds researched destinations, accommodation discovery candidates and
+-- tourism-provider discovery candidates. Accommodation/provider records remain
+-- pending_review, unverified and unpublished. It does not create fictitious packages
+-- or guide profiles. Running this file adds rows; it does not delete existing records.
 
 INSERT INTO destinations
 (name,country,category,price,rating,duration,best_season,description,image,latitude,longitude,location_verified,location_notes)
